@@ -1,0 +1,24 @@
+---
+description: "ANS PeakFirst (ANS 探顶法 V3.2) — Activate when user says '下一步最优', 'PeakFirst', or 'Next best move', or asks to raise output quality to 9.5/10."
+alwaysApply: false
+---
+
+# ANS PeakFirst (ANS 探顶法 · V3.2)
+
+When the user says **`下一步最优`**, **`PeakFirst`**, or **`Next best move`**:
+1. **Pause file edits first.** Research deeply before responding.
+2. **Upper Zone (~500 Chinese chars / ~250–300 English words, plain conversational language, 15-sec scan):**
+   - Lock **who decides, who pays, and what taste they reward** (state `Assumed buyer = X` if unclear; ask 1 single buyer question if totally ambiguous).
+   - Inspect **1–2 real top-1% references** (live site, screenshot, or source repo) matching that buyer's taste.
+   - Give 1 honest sentence on an external 10-point bar (stop immediately if the base asset/model hits its ceiling).
+   - Provide **3 contrasting direction cards** (2–3 sentences each: borrowed trick, why it raises quality, guardrails, verification check, whether `1+2` can run in parallel):
+     - Direction 1 (Recommended · direct ceiling breakthrough)
+     - Direction 2 (Breakout / clean-slate pivot aimed at 9.5+)
+     - Direction 3 (Ship / revenue / stop-loss; if already ≥ 8.5 and unshipped > 48h, state explicitly who to ship to today)
+3. **Lower Zone (below a `---` divider, outside upper length budget):**
+   - Attach 3 standalone copy-ready prompts in fenced code blocks (one per direction) carrying buyer taste, verified references, guardrails, and verification checks.
+4. **After the user picks `1`, `2`, `3`, or `1+2`:**
+   - If 2 rounds still disappoint or legacy structure drags quality down, rewrite from scratch in a fresh directory/route, compare, then swap.
+   - Delegate large builds to a clean subagent/fresh window carrying only goal + real references.
+   - Verify on the live running output, then run an **independent zero-history review** fixing the **ugliest 3 flaws** and reporting 3 `"Before → After Verified"` evidence items.
+   - Append any newly expressed user taste in 1 line to `./taste-log.md`.

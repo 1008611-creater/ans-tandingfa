@@ -1,0 +1,184 @@
+name: Verify ANS PeakFirst
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  integrity:
+    name: Manifests, SVGs, Parity & Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate manifests, SVGs, SKILL budget, no-BOM PS1, cross-file parity & links
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, xml.etree.ElementTree as ET
+
+          root = pathlib.Path(".")
+
+          # 1. Validate all plugin JSON manifests
+          for jp in [
+              ".claude-plugin/plugin.json",
+              ".claude-plugin/marketplace.json",
+              ".antigravity-plugin/plugin.json",
+              ".cursor-plugin/plugin.json",
+          ]:
+              p = root / jp
+              assert p.exists(), f"Missing {jp}"
+              obj = json.loads(p.read_text(encoding="utf-8"))
+              if jp == ".cursor-plugin/plugin.json":
+                  assert obj.get("rules") == "./.cursor/rules/", "Cursor plugin missing rules path"
+              print(f"OK JSON: {jp}")
+
+          # 2. Validate SKILL.md byte & YAML description limits
+          sk = root / "skills/ans-peakfirst/SKILL.md"
+          sk_txt = sk.read_text(encoding="utf-8")
+          sk_b = len(sk_txt.encode("utf-8"))
+          assert sk_b <= 6144, f"SKILL.md exceeds 6 KB ({sk_b} B)"
+          m = re.search(r'(?m)^description:\s*"?(.+?)"?\s*$', sk_txt)
+          assert m, "Missing YAML description in SKILL.md"
+          desc_b = len(m.group(1).encode("utf-8"))
+          assert desc_b <= 300, f"SKILL.md description exceeds 300 B ({desc_b} B)"
+          print(f"OK SKILL.md: {sk_b} B, description: {desc_b} B")
+
+          # 3. Validate install.ps1 is UTF-8 without BOM & pure ASCII (PS 5.1 irm|iex safe)
+          ps1_raw = (root / "install.ps1").read_bytes()
+          assert not ps1_raw.startswith(b"\xef\xbb\xbf"), "install.ps1 must NOT have UTF-8 BOM"
+          ps1_raw.decode("ascii")
+          assert "exit 0" not in ps1_raw.decode("ascii"), "install.ps1 must use return, not exit 0"
+          print("OK install.ps1: pure ASCII, no BOM, iex-safe return")
+
+          # 4. Validate all SVG XML files
+          svgs = sorted((root / "assets").glob("*.svg"))
+          assert len(svgs) >= 7, f"Expected >=7 SVGs, found {len(svgs)}"
+          for s in svgs:
+              ET.fromstring(s.read_text(encoding="utf-8"))
+              print(f"OK SVG XML: {s}")
+
+          # 5. Validate relative links & img srcs in README.md and README.en.md
+          for md_name in ("README.md", "README.en.md"):
+              txt = (root / md_name).read_text(encoding="utf-8")
+              for target in re.findall(r'(?:\]\(|src=")(\./[^")]+)', txt):
+                  clean = target.split("#")[0]
+                  assert (root / clean).exists(), f"Broken relative link in {md_name}: {target}"
+              print(f"OK relative links: {md_name}")
+
+          # 6. Cross-file parity: README, prompts/, always-on-snippet.md, and docs/index.html
+          def extract_code_blocks(path):
+              return re.findall(r"```(?:text|markdown)\n(.*?)\n```", (root / path).read_text(encoding="utf-8"), flags=re.S)
+
+          zh_readme_prompt = extract_code_blocks("README.md")[0]
+          zh_file_blocks = extract_code_blocks("prompts/ans-peakfirst-v3.2.zh.md")
+          en_readme_prompt = extract_code_blocks("README.en.md")[0]
+          en_file_blocks = extract_code_blocks("prompts/ans-peakfirst-v3.2.en.md")
+          always_blocks = extract_code_blocks("prompts/always-on-snippet.md")
+
+          assert zh_readme_prompt == zh_file_blocks[0], "ZH prompt drift between README.md and prompts/"
+          assert en_readme_prompt == en_file_blocks[0], "EN prompt drift between README.en.md and prompts/"
+          assert zh_file_blocks[1] == always_blocks[0], "ZH always-on drift between prompts/ and always-on-snippet.md"
+          assert en_file_blocks[1] == always_blocks[1], "EN always-on drift between prompts/ and always-on-snippet.md"
+          print("OK cross-file prompt parity")
+
+          # 7. Validate docs/index.html zero external script/link CDNs & V3.2.1 zero-clone install commands
+          idx_txt = (root / "docs/index.html").read_text(encoding="utf-8")
+          assert not re.search(r'<script[^>]+src="https?://', idx_txt), "External script CDN in docs/index.html"
+          assert not re.search(r'<link[^>]+href="https?://', idx_txt), "External CSS CDN in docs/index.html"
+          assert "raw.githubusercontent.com/1008611-creater/ans-tandingfa/main/install.sh" in idx_txt
+          assert "raw.githubusercontent.com/1008611-creater/ans-tandingfa/main/install.ps1" in idx_txt
+          assert "/plugin marketplace add 1008611-creater/ans-tandingfa" in idx_txt
+          assert "< 700 B" not in idx_txt, "Stale < 700 B claim found in docs/index.html"
+          print("OK docs/index.html zero-CDN & V3.2.1 install parity")
+          PY
+
+  test-linux-installer:
+    name: Linux Installer (Copy, Symlink, Pipe, Uninstall)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run isolated install.sh matrix
+        run: |
+          set -euo pipefail
+          bash -n install.sh
+          TMPHOME=$(mktemp -d)
+          trap 'rm -rf "$TMPHOME"' EXIT
+
+          HOME="$TMPHOME" bash ./install.sh --all
+          test ! -d "$TMPHOME/.claude"
+
+          mkdir -p "$TMPHOME/.claude" "$TMPHOME/.gemini" "$TMPHOME/.codex" "$TMPHOME/.agents" "$TMPHOME/.cursor"
+          HOME="$TMPHOME" bash ./install.sh --all
+          for d in .claude/skills .gemini/config/skills .codex/skills .agents/skills .cursor/skills; do
+            test -f "$TMPHOME/$d/ans-peakfirst/SKILL.md"
+            test ! -L "$TMPHOME/$d/ans-peakfirst"
+          done
+
+          HOME="$TMPHOME" bash ./install.sh --all --link
+          test -L "$TMPHOME/.claude/skills/ans-peakfirst"
+          HOME="$TMPHOME" bash ./install.sh --all --uninstall
+          test ! -e "$TMPHOME/.claude/skills/ans-peakfirst"
+          test -f ./skills/ans-peakfirst/SKILL.md
+
+          cat ./install.sh | HOME="$TMPHOME" bash -s -- --all --dry-run
+
+  test-windows-installer:
+    name: Windows Installer (PS 5.1 Copy, NTFS Junction, iex Pipe, Safe Uninstall)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run isolated install.ps1 + iex survival matrix (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $TmpHome = Join-Path $env:TEMP ("ans-pf-ci-" + [guid]::NewGuid().ToString("N"))
+          $EmptyHome = Join-Path $env:TEMP ("ans-pf-empty-" + [guid]::NewGuid().ToString("N"))
+          New-Item -ItemType Directory -Path $TmpHome, $EmptyHome -Force | Out-Null
+          try {
+            # 1. Empty HOME auto-detect must not pollute
+            & .\install.ps1 -All -TargetHome $EmptyHome
+            if (Test-Path (Join-Path $EmptyHome ".claude")) { throw "Polluted empty HOME!" }
+
+            # 2. Real PS 5.1 Invoke-Expression (iex) survival test on empty HOME & ErrorActionPreference preservation
+            $Code = [System.IO.File]::ReadAllText((Resolve-Path ".\install.ps1"))
+            $ErrorActionPreference = "Continue"
+            $Survived = $false
+            & ([scriptblock]::Create($Code)) -All -TargetHome $EmptyHome
+            $Survived = $true
+            if (-not $Survived) { throw "iex exited caller shell!" }
+            if ($ErrorActionPreference -ne "Continue") { throw "ErrorActionPreference was mutated by script!" }
+            $ErrorActionPreference = "Stop"
+
+            # 3. Create 5 tool parent dirs & test Copy mode
+            @(".claude", ".gemini", ".codex", ".agents", ".cursor") | ForEach-Object {
+              New-Item -ItemType Directory -Path (Join-Path $TmpHome $_) -Force | Out-Null
+            }
+            & .\install.ps1 -All -TargetHome $TmpHome
+            if (-not (Test-Path (Join-Path $TmpHome ".agents\skills\ans-peakfirst\SKILL.md"))) {
+              throw "Copy install missing ~/.agents/skills/ans-peakfirst/SKILL.md"
+            }
+
+            # 4. Real NTFS Directory Junction + Safe Uninstall (source SKILL.md MUST survive!)
+            & .\install.ps1 -All -Link -TargetHome $TmpHome
+            $Junc = Get-Item -LiteralPath (Join-Path $TmpHome ".claude\skills\ans-peakfirst") -Force
+            if (-not ($Junc.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+              throw "Expected NTFS Junction in -Link mode"
+            }
+            & .\install.ps1 -All -Uninstall -TargetHome $TmpHome
+            if (Test-Path (Join-Path $TmpHome ".claude\skills\ans-peakfirst")) {
+              throw "Junction was not removed"
+            }
+            if (-not (Test-Path ".\skills\ans-peakfirst\SKILL.md")) {
+              throw "CRITICAL: Source repo SKILL.md was deleted by Junction uninstall!"
+            }
+
+            # 5. Remote pipe dry-run via ScriptBlock (no ScriptPath)
+            & ([scriptblock]::Create($Code)) -All -DryRun -TargetHome $TmpHome
+            Write-Host "ALL_WINDOWS_PS51_AND_IEX_TESTS_PASSED"
+          } finally {
+            Remove-Item -LiteralPath $TmpHome, $EmptyHome -Recurse -Force -ErrorAction SilentlyContinue
+          }

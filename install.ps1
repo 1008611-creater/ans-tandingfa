@@ -1,19 +1,14 @@
-﻿<#
+<#
 .SYNOPSIS
-  ANS PeakFirst (ANS 探顶法 V3.2) — Safe Windows PowerShell Skill Installer.
+  ANS PeakFirst (V3.2) - Safe Windows PowerShell Skill Installer.
 .DESCRIPTION
-  Installs skills/ans-peakfirst into Claude Code, Antigravity, Codex CLI, Agent Skills (~/.agents),
-  and/or Cursor under $HOME.
-  - Defaults to safe standalone copy (immune to deleting this cloned folder later).
-  - -All auto-detects existing tool config folders so it never pollutes $HOME with unused dot-folders.
-  - -Link opts into Directory Junctions (with automatic copy fallback) and deletes junctions safely
-    via [System.IO.Directory]::Delete() so target repo files are never touched during reinstall/uninstall.
-.EXAMPLE
-  .\install.ps1 -All
-.EXAMPLE
-  .\install.ps1 -Claude -Agents -DryRun
-.EXAMPLE
-  .\install.ps1 -ForceAll -Link
+  Supports both local clone execution AND zero-clone remote pipe:
+    irm https://raw.githubusercontent.com/1008611-creater/ans-tandingfa/main/install.ps1 | iex
+  - Pure ASCII / UTF-8 without BOM for Windows PowerShell 5.1 Invoke-Expression compatibility.
+  - Uses return (never exit) and restores ErrorActionPreference so iex never kills or mutates your terminal.
+  - Defaults to safe standalone copy; -All auto-detects installed tools without polluting $HOME.
+  - -Link opts into Directory Junctions (local clone only) and unlinks via [System.IO.Directory]::Delete()
+    so source repo files are never touched on reinstall/uninstall.
 #>
 [CmdletBinding()]
 param(
@@ -27,63 +22,27 @@ param(
   [switch]$Copy,
   [switch]$Link,
   [switch]$DryRun,
-  [switch]$Uninstall
+  [switch]$Uninstall,
+  [string]$TargetHome = $HOME
 )
 
+$PrevErrorAction = $ErrorActionPreference
 $ErrorActionPreference = "Stop"
 
+$InstallHome = if ($TargetHome) { $TargetHome } else { $HOME }
 $SkillName = "ans-peakfirst"
-$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$SourceDir = Join-Path $ScriptDir "skills\$SkillName"
-
-# Default is safe copy; -Link opts into Directory Junction
-$UseLink = [bool]$Link
-if ($Copy) {
-  $UseLink = $false
-}
-
-if ($ForceAll) {
-  $Claude = $true
-  $Antigravity = $true
-  $Codex = $true
-  $Agents = $true
-  $Cursor = $true
-} elseif ($All) {
-  if (Test-Path (Join-Path $HOME ".claude")) { $Claude = $true }
-  if (Test-Path (Join-Path $HOME ".gemini")) { $Antigravity = $true }
-  if (Test-Path (Join-Path $HOME ".codex"))  { $Codex = $true }
-  if (Test-Path (Join-Path $HOME ".agents")) { $Agents = $true }
-  if (Test-Path (Join-Path $HOME ".cursor")) { $Cursor = $true }
-}
-
-if (-not ($Claude -or $Antigravity -or $Codex -or $Agents -or $Cursor)) {
-  if ($All) {
-    Write-Host "No existing agent config folders detected under $HOME (.claude, .gemini, .codex, .agents, .cursor)."
-    Write-Host "No dot-folders were created. Specify a tool flag explicitly (e.g. .\install.ps1 -Claude -Agents)"
-    Write-Host "or pass .\install.ps1 -ForceAll to create all 5 skill directories."
-    exit 0
-  }
-  Write-Host "ANS PeakFirst (ANS 探顶法 V3.2) Skill Installer"
-  Write-Host ""
-  Write-Host "Usage:"
-  Write-Host "  .\install.ps1 -All                        # Auto-detect installed tools (safe copy default)"
-  Write-Host "  .\install.ps1 -ForceAll                   # Create and install to all 5 tool directories"
-  Write-Host "  .\install.ps1 -Claude -Agents -Codex      # Target specific tools"
-  Write-Host "  .\install.ps1 -All -Link                  # Opt into Directory Junctions (keep repo folder)"
-  Write-Host "  .\install.ps1 -All -DryRun                # Preview only"
-  Write-Host "  .\install.ps1 -All -Uninstall             # Remove cleanly without touching repo files"
-  exit 0
-}
-
-if (-not $Uninstall -and -not (Test-Path (Join-Path $SourceDir "SKILL.md"))) {
-  throw "Source skill not found at $SourceDir\SKILL.md"
-}
+$RawSkillUrl = "https://raw.githubusercontent.com/1008611-creater/ans-tandingfa/main/skills/$SkillName/SKILL.md"
+$ScriptPath = $MyInvocation.MyCommand.Path
+$ScriptDir = if ($ScriptPath) { Split-Path -Parent $ScriptPath } else { "" }
+$SourceDir = if ($ScriptDir) { Join-Path $ScriptDir "skills\$SkillName" } else { "" }
+$TmpRemote = ""
+$ZhTrigger = [string]([char[]]@(0x4E0B,0x4E00,0x6B65,0x6700,0x4F18))
 
 function Remove-PeakFirstDestSafely {
   param(
     [string]$Label,
     [string]$Dest,
-    [string]$Mode # "uninstall" or "replace"
+    [string]$Mode
   )
 
   if (-not (Test-Path -LiteralPath $Dest)) {
@@ -92,8 +51,7 @@ function Remove-PeakFirstDestSafely {
 
   $Item = Get-Item -LiteralPath $Dest -Force
 
-  # CRITICAL P0: NEVER run Remove-Item -Recurse on a Junction / ReparsePoint!
-  # Delete the reparse point entry itself so target repository files stay 100% intact.
+  # CRITICAL: NEVER run Remove-Item -Recurse on a Junction / ReparsePoint!
   if ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
     if ($Item.PSIsContainer) {
       [System.IO.Directory]::Delete($Dest)
@@ -186,22 +144,89 @@ function Install-PeakFirstTarget {
   }
 }
 
-if ($Claude)      { Install-PeakFirstTarget -Label "Claude Code"  -ParentDir (Join-Path $HOME ".claude\skills") }
-if ($Antigravity) { Install-PeakFirstTarget -Label "Antigravity"  -ParentDir (Join-Path $HOME ".gemini\config\skills") }
-if ($Codex)       { Install-PeakFirstTarget -Label "Codex CLI"    -ParentDir (Join-Path $HOME ".codex\skills") }
-if ($Agents)      { Install-PeakFirstTarget -Label "Agent Skills" -ParentDir (Join-Path $HOME ".agents\skills") }
-if ($Cursor)      { Install-PeakFirstTarget -Label "Cursor"       -ParentDir (Join-Path $HOME ".cursor\skills") }
-
-Write-Host ""
-if ($DryRun) {
-  Write-Host "Dry run complete. No files were changed."
-} elseif ($Uninstall) {
-  Write-Host "Uninstall complete."
-} else {
-  if ($UseLink) {
-    Write-Host "Warning: Installed via Directory Junction — keep $ScriptDir in place (or re-run without -Link for a standalone copy)."
+try {
+  # Default to -All when executed via `irm ... | iex` with no explicit switches
+  if (-not $ScriptPath -and -not ($Claude -or $Antigravity -or $Codex -or $Agents -or $Cursor -or $All -or $ForceAll)) {
+    $All = $true
   }
-  Write-Host "Done! Open a fresh agent session and trigger with:"
-  Write-Host "  - Chinese: 下一步最优"
-  Write-Host "  - English: PeakFirst / Next best move"
+
+  $UseLink = [bool]$Link
+  if ($Copy) {
+    $UseLink = $false
+  }
+
+  if ($ForceAll) {
+    $Claude = $true
+    $Antigravity = $true
+    $Codex = $true
+    $Agents = $true
+    $Cursor = $true
+  } elseif ($All) {
+    if (Test-Path (Join-Path $InstallHome ".claude")) { $Claude = $true }
+    if (Test-Path (Join-Path $InstallHome ".gemini")) { $Antigravity = $true }
+    if (Test-Path (Join-Path $InstallHome ".codex"))  { $Codex = $true }
+    if (Test-Path (Join-Path $InstallHome ".agents")) { $Agents = $true }
+    if (Test-Path (Join-Path $InstallHome ".cursor")) { $Cursor = $true }
+  }
+
+  if (-not ($Claude -or $Antigravity -or $Codex -or $Agents -or $Cursor)) {
+    if ($All) {
+      Write-Host "No existing agent config folders detected under $InstallHome (.claude, .gemini, .codex, .agents, .cursor)."
+      Write-Host "No dot-folders were created. Specify a tool flag explicitly (e.g. .\install.ps1 -Claude -Agents)"
+      Write-Host "or pass .\install.ps1 -ForceAll to create all 5 skill directories."
+      return
+    }
+    Write-Host "ANS PeakFirst (V3.2) Skill Installer"
+    Write-Host ""
+    Write-Host "Usage:"
+    Write-Host "  .\install.ps1 -All                        # Auto-detect installed tools (safe copy default)"
+    Write-Host "  .\install.ps1 -ForceAll                   # Create and install to all 5 tool directories"
+    Write-Host "  .\install.ps1 -Claude -Agents -Codex      # Target specific tools"
+    Write-Host "  .\install.ps1 -All -Link                  # Opt into Directory Junctions (local clone only)"
+    Write-Host "  .\install.ps1 -All -DryRun                # Preview only"
+    Write-Host "  .\install.ps1 -All -Uninstall             # Remove cleanly without touching repo files"
+    return
+  }
+
+  if (-not $Uninstall) {
+    if (-not $SourceDir -or -not (Test-Path -LiteralPath (Join-Path $SourceDir "SKILL.md"))) {
+      if ($UseLink) {
+        Write-Host "Note: -Link requires a local git clone; switching to standalone copy mode."
+        $UseLink = $false
+      }
+      if (-not $DryRun) {
+        $TmpRemote = Join-Path ([System.IO.Path]::GetTempPath()) ("ans-peakfirst-" + [guid]::NewGuid().ToString("N"))
+        $SourceDir = Join-Path $TmpRemote $SkillName
+        New-Item -ItemType Directory -Path $SourceDir -Force | Out-Null
+        Invoke-WebRequest -UseBasicParsing -Uri $RawSkillUrl -OutFile (Join-Path $SourceDir "SKILL.md")
+      } else {
+        $SourceDir = "<remote:$RawSkillUrl>"
+      }
+    }
+  }
+
+  if ($Claude)      { Install-PeakFirstTarget -Label "Claude Code"  -ParentDir (Join-Path $InstallHome ".claude\skills") }
+  if ($Antigravity) { Install-PeakFirstTarget -Label "Antigravity"  -ParentDir (Join-Path $InstallHome ".gemini\config\skills") }
+  if ($Codex)       { Install-PeakFirstTarget -Label "Codex CLI"    -ParentDir (Join-Path $InstallHome ".codex\skills") }
+  if ($Agents)      { Install-PeakFirstTarget -Label "Agent Skills" -ParentDir (Join-Path $InstallHome ".agents\skills") }
+  if ($Cursor)      { Install-PeakFirstTarget -Label "Cursor"       -ParentDir (Join-Path $InstallHome ".cursor\skills") }
+
+  Write-Host ""
+  if ($DryRun) {
+    Write-Host "Dry run complete. No files were changed."
+  } elseif ($Uninstall) {
+    Write-Host "Uninstall complete."
+  } else {
+    if ($UseLink) {
+      Write-Host "Warning: Installed via Directory Junction - keep $ScriptDir in place (or re-run without -Link for a standalone copy)."
+    }
+    Write-Host "Done! Open a fresh agent session and trigger with:"
+    Write-Host "  - Chinese: $ZhTrigger"
+    Write-Host "  - English: PeakFirst / Next best move"
+  }
+} finally {
+  $ErrorActionPreference = $PrevErrorAction
+  if ($TmpRemote -and (Test-Path -LiteralPath $TmpRemote)) {
+    Remove-Item -LiteralPath $TmpRemote -Recurse -Force
+  }
 }

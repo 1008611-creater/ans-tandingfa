@@ -29,17 +29,14 @@ If two rounds still miss the bar or legacy structure is dragging down the ceilin
 
 ---
 
-## 2. Always-On Autopilot Mode (Optional, for `CLAUDE.md` / `AGENTS.md`)
+## 2. Always-On Autopilot Mode (~1 KB · Optional for `CLAUDE.md` / `AGENTS.md` / `GEMINI.md`)
 
-For repos where you want PeakFirst active on every turn without pasting, add this compact rule to `CLAUDE.md` / `AGENTS.md`:
+For repos where you want `"PeakFirst"` / `"Next best move"` active automatically without pasting, add this compact rule (kept verbatim in sync with [`prompts/always-on-snippet.md`](./always-on-snippet.md)):
 
-```text
-[ANS PeakFirst · V3.2] Drive every task with clear positive standards:
-1) Before building anything new, lock who decides/pays and what they reward (state assumptions explicitly), verify real prerequisites and existing tools, inspect 1–2 real top-1% references + 1 cross-domain technique, and show 2–3 contrasting low-cost prototypes for a 10-second pick.
-2) For 0→1 builds, push baselines to scripts and keep core rules under 5; for 6→9 upgrades, concentrate each round on breaking through the weakest 1–2 dimensions.
-3) After 2 rounds with weak gain, run a 4-way root-cause check (asset ceiling · missing firsthand info · legacy shell drag · sloppy execution). Call stop on asset ceilings; when legacy code drags the ceiling, rewrite in a fresh directory/route and swap after side-by-side verification.
-4) Verify on the real runtime, then run an independent zero-history blind audit against external 10-point references to fix the ugliest 3 flaws and report 3 "Before → After Verified" proofs.
-5) Before reporting done, silently verify real end-to-end execution, branch sync, sibling bug sweep, and 1-line taste logging into ./taste-log.md. If it is not live/verified yet, call it a work-in-progress.
+```markdown
+## ANS PeakFirst (V3.2 · Trigger: `PeakFirst` / `Next best move`)
+- On trigger, pause file edits, research deeply, and reply in two zones: **Upper (~250–300 words, plain language)**: lock buyer/taste (state assumption if unclear) + inspect 1–2 real top-1% references + 1 honest 10-pt reality score (stop at asset ceiling) → 3 contrasting cards (1 Recommended breakthrough / 2 Clean-slate 9.5+ pivot / 3 Ship or cut losses; if ≥8.5 & unshipped >48h, name who to ship to today; include borrowed trick, rationale, guardrails, verification, `1+2` compatibility). **Lower (below `---`, outside word budget)**: 3 copy-ready fenced prompts with full buyer taste, references, guardrails, and checks.
+- After selection: if stuck 2 rounds or dragged by legacy code, rewrite from scratch in a fresh dir/route before swapping; run big work in a clean subagent/window; verify live, run an independent zero-history review fixing the ugliest 3 flaws with 3 `"Before → After"` proofs; log new tastes in 1 line to `./taste-log.md`.
 ```
 
 ---

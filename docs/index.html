@@ -1,0 +1,1779 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ANS 探顶法 (ANS PeakFirst · V3.2) — 正向提示词与 Agent 工作流</title>
+  <meta name="description" content="别再往提示词里堆 20 条严禁：由 ANS (AI Never Stops) 开源的极简正向提示词与 Agent 工作流，用 1 套正向工作法把 AI 从 60 分均值逼到 9.5 分交付天花板。" />
+  <meta name="theme-color" content="#FAFAF8" />
+
+  <!-- OpenGraph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ANS (AI Never Stops)" />
+  <meta property="og:title" content="ANS 探顶法 (ANS PeakFirst · V3.2) — 正向提示词与 Agent 工作流" />
+  <meta property="og:description" content="Positive Standards > Negative Bans. 删光 20 条严禁，阅读负担直降 65%，100% 实查真标杆，独立零前史盲审修最丑 3 处。MIT 开源，零依赖。" />
+  <meta property="og:url" content="https://1008611-creater.github.io/ans-tandingfa/" />
+  <meta property="og:image" content="https://1008611-creater.github.io/ans-tandingfa/og-preview.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ANS PeakFirst (ANS 探顶法 · V3.2) — Positive Standards > Negative Bans" />
+  <meta name="twitter:description" content="Break LLMs out of 60-point regression-to-the-mean up to a 9.5+ shipping ceiling. Zero dependencies, MIT open source by ANS (AI Never Stops)." />
+  <meta name="twitter:image" content="https://1008611-creater.github.io/ans-tandingfa/og-preview.png" />
+
+  <style>
+    :root {
+      --bg: #FAFAF8;
+      --surface: #FFFFFF;
+      --well: #F4F3EE;
+      --ink: #111318;
+      --ink-2: #57606A;
+      --ink-3: #6E7781;
+      --line: #E5E7EB;
+      --line-strong: #D1D5DB;
+      --accent: #FF5722;
+      --accent-hover: #E64A19;
+      --accent-soft: #FFF4EF;
+      --accent-border: #FFCCBC;
+      --green: #15803D;
+      --green-soft: #ECFDF5;
+      --green-border: #BBF7D0;
+      --red: #B91C1C;
+      --red-soft: #FEF2F2;
+      --red-border: #FECACA;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+      --blue: #1D4ED8;
+      --blue-soft: #EFF6FF;
+      --blue-border: #BFDBFE;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .wrap {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Sticky Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 250, 248, 0.92);
+      backdrop-filter: saturate(140%) blur(10px);
+      -webkit-backdrop-filter: saturate(140%) blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--well);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .lang-switch {
+      display: inline-flex;
+      background: var(--well);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .lang-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(17, 19, 24, 0.08);
+    }
+    .gh-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      transition: border-color 0.15s, background 0.15s;
+      white-space: nowrap;
+    }
+    .gh-btn:hover {
+      border-color: var(--ink);
+      background: #F9FAFB;
+    }
+
+    /* Hero + Above-the-Fold Workbench */
+    .hero {
+      padding: 40px 0 36px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-2);
+      padding: 5px 11px;
+      border-radius: 99px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    h1 {
+      margin: 16px 0 0;
+      font-size: clamp(28px, 4.4vw, 44px);
+      line-height: 1.16;
+      letter-spacing: -0.03em;
+      font-weight: 850;
+      max-width: 860px;
+    }
+    h1 .accent-word {
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .hero-sub {
+      margin: 12px 0 0;
+      font-size: 16px;
+      color: var(--ink-2);
+      max-width: 920px;
+    }
+
+    /* Interactive Workbench Card */
+    .workbench {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 2px 12px rgba(17, 19, 24, 0.04);
+      overflow: hidden;
+    }
+    .wb-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #FDFDFC;
+    }
+    .wb-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .wb-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 8px;
+      transition: all 0.15s;
+    }
+    .wb-tab:hover {
+      background: var(--well);
+      color: var(--ink);
+    }
+    .wb-tab.active {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+    .wb-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .wb-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--accent);
+      color: #FFFFFF;
+      transition: background 0.15s, transform 0.1s;
+      min-width: 118px;
+    }
+    .copy-btn:hover { background: var(--accent-hover); }
+    .copy-btn:active { transform: translateY(1px); }
+    .copy-btn.copied {
+      background: var(--green);
+    }
+
+    .wb-subbar {
+      padding: 10px 18px;
+      background: var(--well);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .os-toggle {
+      display: none;
+      gap: 6px;
+      align-items: center;
+    }
+    .os-toggle.visible { display: inline-flex; }
+    .os-pill {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .os-pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .wb-code-wrap {
+      padding: 18px 20px;
+      background: var(--surface);
+    }
+    .wb-code {
+      margin: 0;
+      padding: 16px 18px;
+      background: #F7F6F2;
+      border: 1px solid #E7E5DC;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.66;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 356px;
+      overflow-y: auto;
+    }
+
+    /* Sections */
+    .section {
+      padding: 42px 0;
+      border-top: 1px solid var(--line);
+    }
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .sec-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    h2 {
+      margin: 6px 0 0;
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.22;
+      letter-spacing: -0.025em;
+      font-weight: 850;
+    }
+    .sec-note {
+      margin: 6px 0 0;
+      font-size: 14.5px;
+      color: var(--ink-2);
+    }
+
+    /* Before vs After Interactive Switcher */
+    .ba-switcher {
+      display: inline-flex;
+      background: var(--well);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .ba-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 15px;
+      border-radius: 7px;
+      transition: all 0.15s;
+    }
+    .ba-btn.active-before {
+      background: var(--red-soft);
+      color: var(--red);
+      box-shadow: inset 0 0 0 1px var(--red-border);
+    }
+    .ba-btn.active-after {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .ba-stage {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      transition: border-color 0.2s;
+    }
+    .ba-stage.mode-before {
+      border-color: var(--red-border);
+      background: #FFFDFD;
+    }
+    .ba-stage.mode-after {
+      border-color: var(--accent-border);
+    }
+    .ba-panel { display: none; }
+    .ba-panel.active { display: block; }
+
+    .ba-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pill-red { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
+    .pill-orange { background: var(--accent); color: #FFFFFF; }
+    .pill-green { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-border); }
+    .pill-blue { background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-border); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+
+    .ba-stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .ba-stat {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .ba-stat.bad {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+    }
+    .ba-stat.good {
+      background: #FAFAF8;
+      border-color: var(--line);
+    }
+    .ba-stat .num {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .ba-stat.bad .num { color: var(--red); }
+    .ba-stat.good .num { color: var(--accent); }
+    .ba-stat.good.green .num { color: var(--green); }
+    .ba-stat .cap {
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    .telegram-quote {
+      border: 1px solid var(--red-border);
+      background: #FFFFFF;
+      border-left: 4px solid var(--red);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .telegram-quote .q-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--red);
+      margin-bottom: 8px;
+    }
+    .telegram-quote code {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--red-soft);
+      padding: 10px 12px;
+      border-radius: 7px;
+      word-break: break-word;
+    }
+    .telegram-quote .q-note {
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+
+    .loop-fail {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--red);
+    }
+
+    /* V3.2 After Split Pane Preview */
+    .split-upper {
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px 18px;
+      background: #FFFFFF;
+    }
+    .split-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .split-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .dir-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .dir-card {
+      padding: 12px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .dir-card.rec {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+    .dir-card .d-tag {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-2);
+    }
+    .dir-card.rec .d-tag { color: var(--accent); }
+    .dir-card .d-name {
+      margin-top: 4px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .dir-card .d-desc {
+      margin-top: 3px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+    .split-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 14px 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .split-divider::before,
+    .split-divider::after {
+      content: "";
+      flex: 1;
+      border-top: 1px dashed var(--line-strong);
+    }
+    .split-lower {
+      border: 1px dashed var(--line-strong);
+      border-radius: 10px;
+      padding: 14px 18px;
+      background: #F7F6F2;
+    }
+    .split-lower code {
+      display: block;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink);
+      word-break: break-word;
+    }
+    .verify-strip {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 9px;
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 4-Stage Architecture Grid */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-top: 3px solid var(--ink);
+    }
+    .stage-card.s2 { border-top-color: var(--accent); }
+    .stage-card.s4 { border-top-color: var(--green); }
+    .stage-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-3);
+      letter-spacing: 0.06em;
+    }
+    .stage-card.s2 .stage-num { color: var(--accent); }
+    .stage-card.s4 .stage-num { color: var(--green); }
+    .stage-title {
+      margin-top: 8px;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .stage-en {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+    .stage-list {
+      margin: 14px 0 0;
+      padding: 12px 0 0;
+      border-top: 1px solid var(--line);
+      list-style: none;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+    .stage-list li {
+      position: relative;
+      padding-left: 14px;
+      margin-bottom: 7px;
+    }
+    .stage-list li:last-child { margin-bottom: 0; }
+    .stage-list li::before {
+      content: "·";
+      position: absolute;
+      left: 2px;
+      font-weight: 900;
+      color: var(--accent);
+    }
+    .stage-card.s4 .stage-list li::before { color: var(--green); }
+
+    .taste-rail {
+      margin-top: 14px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+    .taste-code {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+    }
+
+    /* Empirical Metrics Strip */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+    }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .metric-val.orange { color: var(--accent); }
+    .metric-val.green { color: var(--green); }
+    .metric-label {
+      margin-top: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .metric-sub {
+      margin-top: 3px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+    .caveat {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--well);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--ink-2);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .caveat strong { color: var(--ink); }
+
+    /* Shortcut Setup Guide */
+    .shortcut-demo {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .kbd-seq {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+    .kbd {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 800;
+      border: 1px solid var(--line-strong);
+      background: var(--well);
+    }
+    .kbd.hot {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .os-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .os-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+    .os-card .os-name {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .os-card .os-path {
+      margin-top: 8px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .os-card .os-tip {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 28px 0 42px;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+    .foot-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .foot-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .foot-links a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 16px);
+      background: var(--green);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(21, 128, 61, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 99;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .flow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .os-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 16px; }
+      .topbar-inner { height: 56px; gap: 8px; }
+      .brand-tag { display: none; }
+      .brand-name { font-size: 14px; }
+      .gh-btn { padding: 6px 10px; font-size: 12.5px; }
+      .lang-btn { padding: 4px 8px; font-size: 12px; }
+
+      .hero { padding: 24px 0 24px; }
+      h1 { font-size: 22.5px; line-height: 1.26; }
+      .hero-sub { font-size: 14px; }
+
+      .wb-header { padding: 12px 14px; gap: 10px; }
+      .wb-tabs {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .wb-tab {
+        padding: 9px 8px;
+        font-size: 12.5px;
+        text-align: center;
+        border: 1px solid var(--line);
+        background: var(--bg);
+      }
+      .wb-tab.active {
+        border-color: var(--ink);
+        background: var(--ink);
+      }
+      .wb-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .copy-btn { flex: 0 0 auto; padding: 9px 16px; }
+      .wb-subbar { padding: 9px 14px; font-size: 12.5px; }
+      .wb-code-wrap { padding: 12px 14px; }
+      .wb-code { padding: 13px 14px; font-size: 12.5px; max-height: 290px; }
+
+      .section { padding: 30px 0; }
+      .ba-switcher { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+      .ba-btn { padding: 9px 8px; font-size: 12.5px; text-align: center; }
+      .ba-stage { padding: 16px; }
+      .ba-stat-row { grid-template-columns: 1fr; gap: 8px; }
+      .dir-grid { grid-template-columns: 1fr; }
+      .flow-grid { grid-template-columns: 1fr; }
+      .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .metric-card { padding: 14px 13px; }
+      .metric-val { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Bar -->
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top" aria-label="ANS PeakFirst Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M2.5 12.5L6.5 8.5L9.2 10.8L13.5 3.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10.2 3.5H13.5V6.8" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">ANS PeakFirst</span>
+        <span class="brand-tag" data-i18n="brandTag">探顶法 V3.2</span>
+      </a>
+
+      <div class="top-actions">
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn active" id="lang-zh" data-lang="zh">中文</button>
+          <button type="button" class="lang-btn" id="lang-en" data-lang="en">EN</button>
+        </div>
+        <a class="gh-btn" href="https://github.com/1008611-creater/ans-tandingfa" target="_blank" rel="noopener noreferrer">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span>GitHub ↗</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero + Above-the-Fold 1-Click Copy Workbench -->
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span data-i18n="eyebrow">ANS (AI Never Stops) · MIT 开源 · 零依赖</span>
+        </div>
+
+        <h1 data-i18n-html="heroTitle">别再堆 20 条严禁，<br/>用 1 套正向工作法把 AI 逼到 <span class="accent-word">9.5 分</span></h1>
+        <p class="hero-sub" data-i18n="heroSub">先刹车锁买单人 → 实查外部真顶流 → 500 字拍板选路 → 干净重写 → 独立零前史盲审。零插件，10 秒复制即用。</p>
+
+        <!-- Interactive Copy Workbench -->
+        <div class="workbench" aria-label="Prompt copy workbench">
+          <div class="wb-header">
+            <div class="wb-tabs" role="tablist">
+              <button type="button" class="wb-tab active" role="tab" aria-selected="true" data-tab="web" data-i18n="tabWeb">通用网页版</button>
+              <button type="button" class="wb-tab" role="tab" aria-selected="false" data-tab="agent" data-i18n="tabAgent">编程工具版</button>
+              <button type="button" class="wb-tab" role="tab" aria-selected="false" data-tab="always" data-i18n="tabAlways">1 KB 常驻规则</button>
+              <button type="button" class="wb-tab" role="tab" aria-selected="false" data-tab="install" data-i18n="tabInstall">1 行安装命令</button>
+            </div>
+            <div class="wb-controls">
+              <span class="wb-meta" id="wb-count">--</span>
+              <button type="button" class="copy-btn" id="copy-btn">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="5" y="5" width="9" height="9" rx="1.8"/>
+                  <path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/>
+                </svg>
+                <span id="copy-btn-label" data-i18n="copyBtn">一键复制</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="wb-subbar">
+            <span id="wb-hint"></span>
+            <div class="os-toggle" id="os-toggle">
+              <button type="button" class="os-pill active" data-os="unix">macOS / Linux</button>
+              <button type="button" class="os-pill" data-os="win">Windows PowerShell</button>
+              <button type="button" class="os-pill" data-os="claude">Claude Code 插件</button>
+            </div>
+          </div>
+
+          <div class="wb-code-wrap">
+            <pre class="wb-code" id="wb-code"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Before vs After Switcher -->
+    <section class="section" id="contrast">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker" data-i18n="baKicker">REAL CONTRAST · 真实对照</div>
+            <h2 data-i18n="baTitle">为什么规矩越严，AI 越像唯唯诺诺的发报机？</h2>
+            <p class="sec-note" data-i18n="baSub">切换下方按钮，直接对比「负向紧箍咒」与「ANS 探顶法 V3.2」的真实产出形态。</p>
+          </div>
+
+          <div class="ba-switcher" role="tablist" aria-label="Before and After Switcher">
+            <button type="button" class="ba-btn" id="btn-before" role="tab" aria-selected="false" data-i18n="swBefore">堆 20 条严禁（旧法）</button>
+            <button type="button" class="ba-btn active-after" id="btn-after" role="tab" aria-selected="true" data-i18n="swAfter">ANS 探顶法 V3.2</button>
+          </div>
+        </div>
+
+        <div class="ba-stage mode-after" id="ba-stage">
+          <!-- BEFORE PANEL -->
+          <div class="ba-panel" id="panel-before" role="tabpanel">
+            <div class="ba-top-row">
+              <span class="pill pill-red" data-i18n="beforePill">BEFORE · 堆 20 条严禁 + 硬卡每行 45 字</span>
+              <span style="font-size:13px;color:var(--red);font-weight:600;" data-i18n="beforeRight">负向紧箍咒把注意力桌面全占死</span>
+            </div>
+
+            <div class="ba-stat-row">
+              <div class="ba-stat bad">
+                <div class="num">17.1 KB</div>
+                <div class="cap" data-i18n="bStat1">满屏「严禁 / 禁止 / 不准」规则</div>
+              </div>
+              <div class="ba-stat bad">
+                <div class="num" data-i18n="bStat2Num">2,272 字</div>
+                <div class="cap" data-i18n="bStat2">单次方案废话暴涨，读完需 3 分钟</div>
+              </div>
+              <div class="ba-stat bad">
+                <div class="num" data-i18n="bStat3Num">旧壳 2 轮</div>
+                <div class="cap" data-i18n="bStat3">原代码里连打补丁，仍遭两次打回</div>
+              </div>
+            </div>
+
+            <div class="telegram-quote">
+              <div class="q-label" data-i18n="teleLabel">真实脱敏翻车：硬卡每行 45 字逼出的「加密电报体」</div>
+              <code data-i18n="teleQuote">“底线：不拦闲聊零常驻；验货：模拟漏盲审被拦并补齐；可 1+2。”</code>
+              <div class="q-note" data-i18n="teleNote">主语与连词全被削光，像战地密电——盯半分钟仍看不懂到底要选哪条路。</div>
+            </div>
+
+            <div class="loop-fail">
+              <span data-i18n="loopFail">✗ 旧壳打补丁 #1 → 打补丁 #2 → 仍不满意 · 自带苦劳滤镜自评 9 分、实际卡死 6.2 分</span>
+            </div>
+          </div>
+
+          <!-- AFTER PANEL -->
+          <div class="ba-panel active" id="panel-after" role="tabpanel">
+            <div class="ba-top-row">
+              <span class="pill pill-orange" data-i18n="afterPill">AFTER · ANS 探顶法 V3.2 正向上下分区</span>
+              <span class="pill pill-green" data-i18n="afterRight">常驻规则 5.9 KB (-65%)</span>
+            </div>
+
+            <div class="ba-stat-row">
+              <div class="ba-stat good">
+                <div class="num" data-i18n="aStat1Num">~500 字</div>
+                <div class="cap" data-i18n="aStat1">上区自然大白话，15 秒拍板选路</div>
+              </div>
+              <div class="ba-stat good">
+                <div class="num">29 / 29</div>
+                <div class="cap" data-i18n="aStat2">100% 先刹车、实查对应真顶流</div>
+              </div>
+              <div class="ba-stat good green">
+                <div class="num" data-i18n="aStat3Num">一次跳级</div>
+                <div class="cap" data-i18n="aStat3">跑零前史盲审的 4 条线全部一次过线</div>
+              </div>
+            </div>
+
+            <div class="split-upper">
+              <div class="split-head">
+                <span class="split-title" data-i18n="upperTitle">【上半部分 · 拍板区】</span>
+                <span class="pill pill-amber" data-i18n="upperBadge">锁买单人 + 2 个顶流真图/源码 + 10 分实话</span>
+              </div>
+              <div class="dir-grid">
+                <div class="dir-card rec">
+                  <div class="d-tag" data-i18n="d1Tag">方向 1 · 推荐</div>
+                  <div class="d-name" data-i18n="d1Name">直接破局拉上限</div>
+                  <div class="d-desc" data-i18n="d1Desc">写清借谁的招、涨分因果、底线与验货标准，可 1+2 并行。</div>
+                </div>
+                <div class="dir-card">
+                  <div class="d-tag" data-i18n="d2Tag">方向 2 · 换轨</div>
+                  <div class="d-name" data-i18n="d2Name">零包袱直冲 9.5+</div>
+                  <div class="d-desc" data-i18n="d2Desc">连卡 2 轮或旧壳拖后腿时，另起新目录从零重写再对照替换。</div>
+                </div>
+                <div class="dir-card">
+                  <div class="d-tag" data-i18n="d3Tag">方向 3 · 验货</div>
+                  <div class="d-name" data-i18n="d3Name">发客户 / 止损</div>
+                  <div class="d-desc" data-i18n="d3Desc">已有 8.5 分且超 48 小时未发真用户，直接提醒今天发给谁。</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="split-divider" data-i18n="splitDiv">分隔线 · 下区不占上区字数</div>
+
+            <div class="split-lower">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:14px;" data-i18n="lowerTitle">【下半部分 · 3 段代码块拿走直复制】</strong>
+                <span class="pill pill-blue" data-i18n="lowerBadge">直发新窗 / Claude Code / Codex</span>
+              </div>
+              <code data-i18n="lowerCode">```text 刚锁定的买单人口味 + 顶流真参照 + 底线 + 验货标准全带齐，选完直复制开干 ```</code>
+            </div>
+
+            <div class="verify-strip">
+              <span aria-hidden="true">✓</span>
+              <span data-i18n="verifyStrip">独立零前史盲审修最丑 3 处 · 汇报必亮「原毛病 → 改后实测」3 条证据 · 新口味 1 行记进 ./taste-log.md</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-Stage Visual Flow Architecture -->
+    <section class="section" id="architecture">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker" data-i18n="flowKicker">4-STAGE ARCHITECTURE · 四阶段主链路</div>
+            <h2 data-i18n="flowTitle">谋干分离 × 干净重写 × 零前史盲审</h2>
+            <p class="sec-note" data-i18n="flowSub">每一阶段反制一条大模型的天然结构弱点，把人类的 15 秒判别力与模型的深度执行精准拆开。</p>
+          </div>
+        </div>
+
+        <div class="flow-grid">
+          <article class="stage-card s1">
+            <div>
+              <div class="stage-num">STAGE 01</div>
+              <div class="stage-title" data-i18n="s1Title">刹车 · 锁买单人</div>
+              <div class="stage-en">Brake &amp; Benchmark</div>
+              <ul class="stage-list">
+                <li data-i18n="s1b1">先停改文件，先调研再动手</li>
+                <li data-i18n="s1b2">锁清谁拍板、掏钱、吃哪一套</li>
+                <li data-i18n="s1b3">实查 1–2 个垂类顶流真图/源码</li>
+                <li data-i18n="s1b4">按外部 10 分尺报实话，触顶直喊停</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="stage-card s2">
+            <div>
+              <div class="stage-num">STAGE 02</div>
+              <div class="stage-title" data-i18n="s2Title">两区 · 15 秒拍板</div>
+              <div class="stage-en">Split-Pane Decision</div>
+              <ul class="stage-list">
+                <li data-i18n="s2b1">上区 ~500 字自然大白话选路</li>
+                <li data-i18n="s2b2">1 破局 / 2 换轨 / 3 发客户止损</li>
+                <li data-i18n="s2b3">分隔线下附 3 段完整代码块指令</li>
+                <li data-i18n="s2b4">支持 1+2 并行，彻底告别电报体</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="stage-card s3">
+            <div>
+              <div class="stage-num">STAGE 03</div>
+              <div class="stage-title" data-i18n="s3Title">干净重写 · 破旧壳</div>
+              <div class="stage-en">Clean-Room Build</div>
+              <ul class="stage-list">
+                <li data-i18n="s3b1">大活交给干净子代理或新空白窗</li>
+                <li data-i18n="s3b2">只带目标与真参照，零脏历史拖累</li>
+                <li data-i18n="s3b3">连卡 2 轮强制换新目录从零重写</li>
+                <li data-i18n="s3b4">真实运行环境端到端实测</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="stage-card s4">
+            <div>
+              <div class="stage-num">STAGE 04</div>
+              <div class="stage-title" data-i18n="s4Title">零前史盲审 · 亮 3 证</div>
+              <div class="stage-en">Zero-History Audit</div>
+              <ul class="stage-list">
+                <li data-i18n="s4b1">选手与裁判物理隔离，零苦劳滤镜</li>
+                <li data-i18n="s4b2">并排外部 10 分真图挑最丑 3 处</li>
+                <li data-i18n="s4b3">全部修完再交付，杜绝只嘴炮</li>
+                <li data-i18n="s4b4">必列「原毛病 → 改后实测」× 3</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+
+        <div class="taste-rail">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="taste-code">./taste-log.md</span>
+            <strong data-i18n="tasteText">跨会话复利沉淀：随口提的新口味与红线自动 1 行入账，新开窗口永久继承</strong>
+          </div>
+          <span style="font-family:var(--font-mono);font-size:12.5px;color:var(--ink-3);" data-i18n="tasteBadge">0 → 6+ rules / day</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Honest 37-Hour Empirical Metrics -->
+    <section class="section" id="metrics">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker" data-i18n="metKicker">EMPIRICAL LOGS · 37 小时实测</div>
+            <h2 data-i18n="metTitle">真实跨项目日志里的硬数字，不吹牛、标清边界</h2>
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-val">37h · 29</div>
+            <div class="metric-label" data-i18n="m1Label">连续真实生产触发</div>
+            <div class="metric-sub" data-i18n="m1Sub">跨官网 / 3D / 视频 / PPT / 移动端</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val orange">-65%</div>
+            <div class="metric-label" data-i18n="m2Label">方案区阅读字数直降</div>
+            <div class="metric-sub" data-i18n="m2Sub">均长 2,272 字 → 797 字（V3.2 向 500 字收敛）</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val green">100%</div>
+            <div class="metric-label" data-i18n="m3Label">实查对应外部真标杆</div>
+            <div class="metric-sub" data-i18n="m3Sub">29 / 29 零擅自改码、零凭空编造</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val green" data-i18n="m4Val">0 次</div>
+            <div class="metric-label" data-i18n="m4Label">16.5h 人工监工追问</div>
+            <div class="metric-sub" data-i18n="m4Sub">追问率由 2.6% 降至 0.0%（待 7 天复核）</div>
+          </div>
+        </div>
+
+        <div class="caveat">
+          <span aria-hidden="true">ℹ</span>
+          <span data-i18n-html="caveatHtml"><strong>诚实边界：</strong>以上数字来自 37 小时本机真实日志，衡量的是决策清晰度、返工下降与工程效率；<strong>商业转化仍需长周期验证</strong>，V3.2 上下分区与 48 小时止磨提醒也需继续跟踪 7–30 天样本。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 30-Second Text Replacement Setup -->
+    <section class="section" id="shortcut">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker" data-i18n="scKicker">30-SECOND SETUP · 零摩擦提速</div>
+            <h2 data-i18n="scTitle">绑定 3 字母短码 xby，任何端 0.5 秒一键呼出</h2>
+            <p class="sec-note" data-i18n="scSub">实测入口比 29 : 0 —— 再漂亮的侧边栏插件，都干不过人手最顺的一下展开。</p>
+          </div>
+        </div>
+
+        <div class="shortcut-demo">
+          <div class="kbd-seq">
+            <span data-i18n="scPrefix">任意聊天框先打 1 句真实吐槽 +</span>
+            <span class="kbd hot">xby</span>
+            <span>+</span>
+            <span class="kbd">Space</span>
+            <span>→</span>
+            <span style="color:var(--green);font-weight:800;" data-i18n="scResult">0.5 秒自动展开全套 V3.2 提示词</span>
+          </div>
+          <a href="#top" style="font-size:13.5px;font-weight:700;color:var(--accent);" data-i18n="scJump">↑ 回到顶部一键复制正文</a>
+        </div>
+
+        <div class="os-grid">
+          <div class="os-card">
+            <div class="os-name">macOS</div>
+            <div class="os-path" data-i18n="osMacPath">系统设置 → 键盘 → 文本替换</div>
+            <div class="os-tip" data-i18n="osMacTip">点「+」号，替换栏填 xby，替换为粘贴上方完整提示词，支持所有 IDE 与浏览器。</div>
+          </div>
+          <div class="os-card">
+            <div class="os-name">iPhone / iPad</div>
+            <div class="os-path" data-i18n="osIosPath">设置 → 通用 → 键盘 → 文本替换</div>
+            <div class="os-tip" data-i18n="osIosTip">开启 iCloud 后与 Mac 自动双向同步，通勤在手机网页版也能 0.5 秒触发。</div>
+          </div>
+          <div class="os-card">
+            <div class="os-name">Windows</div>
+            <div class="os-path" data-i18n="osWinPath">输入法自定义短语 / PowerToys / AutoHotkey</div>
+            <div class="os-tip" data-i18n="osWinTip">任意中文输入法高级设置里新增短语 xby，或使用 AutoHotkey 绑定全局热字串。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <div>
+        <strong>ANS (AI Never Stops)</strong> · <span data-i18n="footLic">MIT License · 零追踪零依赖静态页</span>
+      </div>
+      <nav class="foot-links" aria-label="Repository links">
+        <a href="https://github.com/1008611-creater/ans-tandingfa" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+        <a href="https://github.com/1008611-creater/ans-tandingfa/blob/main/prompts/ans-peakfirst-v3.2.zh.md" target="_blank" rel="noopener noreferrer" data-i18n="footZh">中文完整版</a>
+        <a href="https://github.com/1008611-creater/ans-tandingfa/blob/main/prompts/ans-peakfirst-v3.2.en.md" target="_blank" rel="noopener noreferrer" data-i18n="footEn">English Prompt</a>
+        <a href="https://github.com/1008611-creater/ans-tandingfa/blob/main/examples/taste-log.example.md" target="_blank" rel="noopener noreferrer">taste-log.md</a>
+      </nav>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const PROMPTS = {
+        zh: {
+          web: `先只做调研和出方案，等我选完再动手。内部思考和调研往最深处挖透，呈给我的内容分成上下两区：
+
+【上半部分 · 拍板区（500 字左右，像当面聊天一样说完整好懂的大白话，15 秒能看懂选路）】
+1）锁买单人 + 查顶流 + 说实话（最多 3 句话）：先帮我看看思路有没有盲区，先明确「谁拍板、谁掏钱、吃哪一套」（信息不够就先标「假设买单人=X，不对随时改」，太模糊就先只问我 1 句买单人）；再按他的胃口去实查 1–2 个对应顶流的真图或真源码（实事求是，查到啥说啥）；最后 1 句按外部 10 分标准报真实水平（素材或模型到顶直接喊停）。
+2）给 3 个方向短卡（每张 2–3 句大白话，说清：借谁的招、为什么能涨分、要守住什么底线、怎么验货、能不能 1+2 并行）：
+- 方向 1（推荐 · 直接拉高上限的破局做法）
+- 方向 2（跨界或零包袱换轨，直冲 9.5+）
+- 方向 3（发客户收钱 / 验货 / 止损；如果当前已有 8.5 分且超过两天没发给真客户或公域，直接告诉我今天发给谁、怎么收钱或拿真反馈）
+
+---
+
+【下半部分 · 配套可复制提示词（画一条分隔线放在最下面，不占上面字数）】
+对应上面 3 个方向，各附 1 段放进代码块里、复制就能直接发给新窗口干活的完整提示词（把刚锁定的买单人口味、真参照、底线和验货标准全带齐）。
+
+【我回 1/2/3 或 1+2 后的干活标准】
+如果连两轮还不满意或旧底子拖后腿，提醒我新开空白对话从零重写一版再对照替换；干完后输出可直接复制到新空白窗的零前史盲审提示词（对照一流作品挑最丑 3 处修完并列出「原毛病 → 改后实测」3 条证据），并附 1 行 ./taste-log.md 记录供手动粘贴。`,
+
+          agent: `先只做调研和出方案，等我选完再动手改文件。内部思考和调研往最深处挖透，呈给我的内容分成上下两区：
+
+【上半部分 · 拍板区（500 字左右，像当面聊天一样说完整好懂的大白话，15 秒能看懂选路）】
+1）锁买单人 + 查顶流 + 说实话（最多 3 句话）：先帮我看看思路有没有盲区，先明确「谁拍板、谁掏钱、吃哪一套」（信息不够就先标「假设买单人=X，不对随时改」，太模糊就先只问我 1 句买单人）；再按他的胃口去实查 1–2 个对应顶流的真图或真源码（实事求是，查到啥说啥）；最后 1 句按外部 10 分标准报真实水平（素材或模型到顶直接喊停）。
+2）给 3 个方向短卡（每张 2–3 句大白话，说清：借谁的招、为什么能涨分、要守住什么底线、怎么验货、能不能 1+2 并行）：
+- 方向 1（推荐 · 直接拉高上限的破局做法）
+- 方向 2（跨界或零包袱换轨，直冲 9.5+）
+- 方向 3（发客户收钱 / 验货 / 止损；如果当前已有 8.5 分且超过两天没发给真客户或公域，直接告诉我今天发给谁、怎么收钱或拿真反馈）
+
+---
+
+【下半部分 · 配套可复制提示词（画一条分隔线放在最下面，不占上面字数）】
+对应上面 3 个方向，各附 1 段放进代码块里、复制就能直接发给新窗口 / Claude Code / Codex / Antigravity / ChatGPT 干活的完整提示词（把刚锁定的买单人口味、真参照、底线和验货标准全带齐）。
+
+【我回 1/2/3 或 1+2 后的干活标准】
+如果连两轮还不满意或旧底子拖后腿，直接另起新目录或新路由从零重写一版再对照替换；大活交给干净子代理（或提醒我新开干净窗口）只带目标和真参照去干；干完真机实测，再请独立零前史子代理（没有就提醒我开新窗）挑出最丑 3 处修完再交，汇报时列出「原毛病 → 改后实测」3 条证据；我顺手提的新口味，干完自动 1 行记进 ./taste-log.md。`,
+
+          always: `## ANS 探顶法（V3.2 · 口令 \`下一步最优\`）
+- 收到「下一步最优」时先只调研出方案，回复分上下两区：**上区约 500 字自然大白话**（先锁买单人、不明先标假设 + 实查 1–2 个对应顶流真图/源码 + 1 句外部 10 分实话，触顶直喊停 → 3 个方向短卡：1 破局 / 2 激进换轨 / 3 收钱验货止损，≥8.5 超两天未发真用户直写止磨，写清借招、因果、底线、验货、能否 \`1+2\`）；**下区画分隔线附 3 段代码块可复制提示词**（不占上区字数，带齐买单人口味、真参照、底线与验货）。
+- 选定后：连两轮不满意或旧底子拖后腿直接另起新目录/新路由重写再对照替换；大活交给干净子代理或新窗；干完真机实测并请独立零前史子代理（没有就提醒开新窗）修最丑 3 处，汇报列「原毛病 → 改后实测」3 证；新口味 1 行记进 \`./taste-log.md\`。`,
+
+          installUnix: `curl -fsSL https://raw.githubusercontent.com/1008611-creater/ans-tandingfa/main/install.sh | bash -s -- --all`,
+          installWin: `irm https://raw.githubusercontent.com/1008611-creater/ans-tandingfa/main/install.ps1 | iex`,
+          installClaude: `/plugin marketplace add 1008611-creater/ans-tandingfa\n/plugin install ans-peakfirst@ans-tandingfa`
+        },
+
+        en: {
+          web: `Research and propose directions only — do NOT jump into drafting final deliverables until I pick a direction. Think and investigate as deeply as needed internally, then split your reply into two clear zones:
+
+[UPPER ZONE · Decision Brief (~250–300 words, plain conversational English, scannable in 15 seconds)]
+1) Lock the buyer + real top-1% check + brutal honesty (max 3 sentences): Spot any blind spots in my framing first, and explicitly lock "who decides, who pays, and what taste they actually reward" (if unclear, state "Assumed buyer = X — correct me anytime"; if completely ambiguous, ask me 1 single question about the buyer first). Next, inspect 1–2 real top-1% products, screenshots, or source repos that match that buyer's taste (report only what you actually verified). Finish with 1 honest sentence rating where our current work stands on an external 10-point bar (if the underlying model or raw asset has hit its ceiling, call stop immediately).
+2) Three contrasting direction cards (2–3 plain sentences each: whose playbook we borrow, why it raises the ceiling, non-negotiable guardrails, how we verify it, and whether 1+2 can run in parallel):
+- Direction 1 (Recommended · direct ceiling breakthrough)
+- Direction 2 (Cross-domain or clean-slate pivot aiming straight for 9.5+)
+- Direction 3 (Ship to a real user / collect payment / validate / cut losses; if the current deliverable is already ≥ 8.5 and has not been put in front of a real customer or public audience for over 48 hours, tell me plainly who to ship it to today and what exact move gets real feedback or revenue)
+
+---
+
+[LOWER ZONE · Copy-Ready Execution Prompts (below the divider, excluded from the upper word budget)]
+Provide 1 complete, ready-to-paste prompt in a fenced code block for each of the 3 directions so I can drop it straight into a fresh chat tab (carry over the locked buyer taste, real references, guardrails, and verification bar).
+
+[EXECUTION STANDARD ONCE I REPLY 1 / 2 / 3 OR 1+2]
+If two rounds still miss the bar or prior drafts drag down the ceiling, prompt me to open a fresh blank chat tab and rewrite cleanly from scratch; once built, output a ready-to-paste zero-history blind-audit prompt for a brand-new chat tab to compare against top-1% references, fix the ugliest 3 flaws, and report 3 concrete "Before → After Verified" proof items plus a 1-line ./taste-log.md entry.`,
+
+          agent: `Research and propose directions only — do NOT edit any files until I pick a direction. Think and investigate as deeply as needed internally, then split your reply into two clear zones:
+
+[UPPER ZONE · Decision Brief (~250–300 words, plain conversational English, scannable in 15 seconds)]
+1) Lock the buyer + real top-1% check + brutal honesty (max 3 sentences): Spot any blind spots in my framing first, and explicitly lock "who decides, who pays, and what taste they actually reward" (if unclear, state "Assumed buyer = X — correct me anytime"; if completely ambiguous, ask me 1 single question about the buyer first). Next, inspect 1–2 real top-1% products, screenshots, or source repos that match that buyer's taste (report only what you actually verified). Finish with 1 honest sentence rating where our current work stands on an external 10-point bar (if the underlying model or raw asset has hit its ceiling, call stop immediately).
+2) Three contrasting direction cards (2–3 plain sentences each: whose playbook we borrow, why it raises the ceiling, non-negotiable guardrails, how we verify it, and whether 1+2 can run in parallel):
+- Direction 1 (Recommended · direct ceiling breakthrough)
+- Direction 2 (Cross-domain or clean-slate pivot aiming straight for 9.5+)
+- Direction 3 (Ship to a real user / collect payment / validate / cut losses; if the current deliverable is already ≥ 8.5 and has not been put in front of a real customer or public audience for over 48 hours, tell me plainly who to ship it to today and what exact move gets real feedback or revenue)
+
+---
+
+[LOWER ZONE · Copy-Ready Execution Prompts (below the divider, excluded from the upper word budget)]
+Provide 1 complete, ready-to-paste prompt in a fenced code block for each of the 3 directions so I can drop it straight into a fresh window / Claude Code / Codex / Antigravity / ChatGPT (carry over the locked buyer taste, real references, guardrails, and verification bar).
+
+[EXECUTION STANDARD ONCE I REPLY 1 / 2 / 3 OR 1+2]
+If two rounds still miss the bar or legacy structure is dragging down the ceiling, spin up a clean new directory or route and rewrite from scratch before comparing and swapping; delegate heavy builds to a clean subagent (or prompt me to open a fresh window) carrying only the goal and real references; verify on the real running output, then have an independent zero-history reviewer (fresh subagent or new window) compare against the 10-point external reference, find and fix the ugliest 3 flaws, and report 3 concrete "Before → After Verified" proof items; automatically append any new taste preference I mention as 1 line in ./taste-log.md.`,
+
+          always: `## ANS PeakFirst (V3.2 · Trigger: \`PeakFirst\` / \`Next best move\`)
+- On trigger, pause file edits, research deeply, and reply in two zones: **Upper (~250–300 words, plain language)**: lock buyer/taste (state assumption if unclear) + inspect 1–2 real top-1% references + 1 honest 10-pt reality score (stop at asset ceiling) → 3 contrasting cards (1 Recommended breakthrough / 2 Clean-slate 9.5+ pivot / 3 Ship or cut losses; if ≥8.5 & unshipped >48h, name who to ship to today; include borrowed trick, rationale, guardrails, verification, \`1+2\` compatibility). **Lower (below \`---\`, outside word budget)**: 3 copy-ready fenced prompts with full buyer taste, references, guardrails, and checks.
+- After selection: if stuck 2 rounds or dragged by legacy code, rewrite from scratch in a fresh dir/route before swapping; run big work in a clean subagent/window; verify live, run an independent zero-history review fixing the ugliest 3 flaws with 3 \`"Before → After"\` proofs; log new tastes in 1 line to \`./taste-log.md\`.`,
+
+          installUnix: `curl -fsSL https://raw.githubusercontent.com/1008611-creater/ans-tandingfa/main/install.sh | bash -s -- --all`,
+          installWin: `irm https://raw.githubusercontent.com/1008611-creater/ans-tandingfa/main/install.ps1 | iex`,
+          installClaude: `/plugin marketplace add 1008611-creater/ans-tandingfa\n/plugin install ans-peakfirst@ans-tandingfa`
+        }
+      };
+
+      const HINTS = {
+        zh: {
+          web: "适用：ChatGPT / Claude / Gemini 网页版（无需本地工具，粘贴即用）",
+          agent: "适用：Claude Code / Antigravity / Codex / Cursor（支持新目录重写、子代理盲审与 ./taste-log.md）",
+          always: "适用：粘贴进 CLAUDE.md / AGENTS.md / GEMINI.md（约 1 KB 精简版，口令「下一步最优」全局常驻）",
+          install: "零克隆 1 行安装 Skill 到已装客户端，或用 Claude Code 原生插件市场（零常驻、零上报）"
+        },
+        en: {
+          web: "For ChatGPT / Claude / Gemini web chat — zero local tools needed, paste and run.",
+          agent: "For Claude Code / Antigravity / Codex / Cursor — fresh-dir rewrite, blind subagent & ./taste-log.md.",
+          always: "Drop into CLAUDE.md / AGENTS.md / GEMINI.md (~1 KB compact rule) to trigger PeakFirst globally.",
+          install: "Zero-clone 1-line install into detected clients, or native Claude Code plugin marketplace."
+        }
+      };
+
+      const I18N = {
+        zh: {
+          brandTag: "探顶法 V3.2",
+          eyebrow: "ANS (AI Never Stops) · MIT 开源 · 零依赖",
+          heroTitle: '别再堆 20 条严禁，<br/>用 1 套正向工作法把 AI 逼到 <span class="accent-word">9.5 分</span>',
+          heroSub: "先刹车锁买单人 → 实查外部真顶流 → 500 字拍板选路 → 干净重写 → 独立零前史盲审。零插件，10 秒复制即用。",
+          tabWeb: "通用网页版",
+          tabAgent: "编程工具版",
+          tabAlways: "1 KB 常驻规则",
+          tabInstall: "1 行安装命令",
+          copyBtn: "一键复制",
+          copiedBtn: "已复制 ✓",
+          toastCopied: "已复制到剪贴板 ✓",
+          baKicker: "REAL CONTRAST · 真实对照",
+          baTitle: "为什么规矩越严，AI 越像唯唯诺诺的发报机？",
+          baSub: "切换下方按钮，直接对比「负向紧箍咒」与「ANS 探顶法 V3.2」的真实产出形态。",
+          swBefore: "堆 20 条严禁（旧法）",
+          swAfter: "ANS 探顶法 V3.2",
+          beforePill: "BEFORE · 堆 20 条严禁 + 硬卡每行 45 字",
+          beforeRight: "负向紧箍咒把注意力桌面全占死",
+          bStat1: "满屏「严禁 / 禁止 / 不准」规则",
+          bStat2Num: "2,272 字",
+          bStat2: "单次方案废话暴涨，读完需 3 分钟",
+          bStat3Num: "旧壳 2 轮",
+          bStat3: "原代码里连打补丁，仍遭两次打回",
+          teleLabel: "真实脱敏翻车：硬卡每行 45 字逼出的「加密电报体」",
+          teleQuote: "“底线：不拦闲聊零常驻；验货：模拟漏盲审被拦并补齐；可 1+2。”",
+          teleNote: "主语与连词全被削光，像战地密电——盯半分钟仍看不懂到底要选哪条路。",
+          loopFail: "✗ 旧壳打补丁 #1 → 打补丁 #2 → 仍不满意 · 自带苦劳滤镜自评 9 分、实际卡死 6.2 分",
+          afterPill: "AFTER · ANS 探顶法 V3.2 正向上下分区",
+          afterRight: "常驻规则 5.9 KB (-65%)",
+          aStat1Num: "~500 字",
+          aStat1: "上区自然大白话，15 秒拍板选路",
+          aStat2: "100% 先刹车、实查对应真顶流",
+          aStat3Num: "一次跳级",
+          aStat3: "跑零前史盲审的 4 条线全部一次过线",
+          upperTitle: "【上半部分 · 拍板区】",
+          upperBadge: "锁买单人 + 2 个顶流真图/源码 + 10 分实话",
+          d1Tag: "方向 1 · 推荐",
+          d1Name: "直接破局拉上限",
+          d1Desc: "写清借谁的招、涨分因果、底线与验货标准，可 1+2 并行。",
+          d2Tag: "方向 2 · 换轨",
+          d2Name: "零包袱直冲 9.5+",
+          d2Desc: "连卡 2 轮或旧壳拖后腿时，另起新目录从零重写再对照替换。",
+          d3Tag: "方向 3 · 验货",
+          d3Name: "发客户 / 止损",
+          d3Desc: "已有 8.5 分且超 48 小时未发真用户，直接提醒今天发给谁。",
+          splitDiv: "分隔线 · 下区不占上区字数",
+          lowerTitle: "【下半部分 · 3 段代码块拿走直复制】",
+          lowerBadge: "直发新窗 / Claude Code / Codex",
+          lowerCode: "```text 刚锁定的买单人口味 + 顶流真参照 + 底线 + 验货标准全带齐，选完直复制开干 ```",
+          verifyStrip: "独立零前史盲审修最丑 3 处 · 汇报必亮「原毛病 → 改后实测」3 条证据 · 新口味 1 行记进 ./taste-log.md",
+          flowKicker: "4-STAGE ARCHITECTURE · 四阶段主链路",
+          flowTitle: "谋干分离 × 干净重写 × 零前史盲审",
+          flowSub: "每一阶段反制一条大模型的天然结构弱点，把人类的 15 秒判别力与模型的深度执行精准拆开。",
+          s1Title: "刹车 · 锁买单人",
+          s1b1: "先停改文件，先调研再动手",
+          s1b2: "锁清谁拍板、掏钱、吃哪一套",
+          s1b3: "实查 1–2 个垂类顶流真图/源码",
+          s1b4: "按外部 10 分尺报实话，触顶直喊停",
+          s2Title: "两区 · 15 秒拍板",
+          s2b1: "上区 ~500 字自然大白话选路",
+          s2b2: "1 破局 / 2 换轨 / 3 发客户止损",
+          s2b3: "分隔线下附 3 段完整代码块指令",
+          s2b4: "支持 1+2 并行，彻底告别电报体",
+          s3Title: "干净重写 · 破旧壳",
+          s3b1: "大活交给干净子代理或新空白窗",
+          s3b2: "只带目标与真参照，零脏历史拖累",
+          s3b3: "连卡 2 轮强制换新目录从零重写",
+          s3b4: "真实运行环境端到端实测",
+          s4Title: "零前史盲审 · 亮 3 证",
+          s4b1: "选手与裁判物理隔离，零苦劳滤镜",
+          s4b2: "并排外部 10 分真图挑最丑 3 处",
+          s4b3: "全部修完再交付，杜绝只嘴炮",
+          s4b4: "必列「原毛病 → 改后实测」× 3",
+          tasteText: "跨会话复利沉淀：随口提的新口味与红线自动 1 行入账，新开窗口永久继承",
+          tasteBadge: "0 → 6+ rules / day",
+          metKicker: "EMPIRICAL LOGS · 37 小时实测",
+          metTitle: "真实跨项目日志里的硬数字，不吹牛、标清边界",
+          m1Label: "连续真实生产触发",
+          m1Sub: "跨官网 / 3D / 视频 / PPT / 移动端",
+          m2Label: "方案区阅读字数直降",
+          m2Sub: "均长 2,272 字 → 797 字（V3.2 向 500 字收敛）",
+          m3Label: "实查对应外部真标杆",
+          m3Sub: "29 / 29 零擅自改码、零凭空编造",
+          m4Val: "0 次",
+          m4Label: "16.5h 人工监工追问",
+          m4Sub: "追问率由 2.6% 降至 0.0%（待 7 天复核）",
+          caveatHtml: "<strong>诚实边界：</strong>以上数字来自 37 小时本机真实日志，衡量的是决策清晰度、返工下降与工程效率；<strong>商业转化仍需长周期验证</strong>，V3.2 上下分区与 48 小时止磨提醒也需继续跟踪 7–30 天样本。",
+          scKicker: "30-SECOND SETUP · 零摩擦提速",
+          scTitle: "绑定 3 字母短码 xby，任何端 0.5 秒一键呼出",
+          scSub: "实测入口比 29 : 0 —— 再漂亮的侧边栏插件，都干不过人手最顺的一下展开。",
+          scPrefix: "任意聊天框先打 1 句真实吐槽 +",
+          scResult: "0.5 秒自动展开全套 V3.2 提示词",
+          scJump: "↑ 回到顶部一键复制正文",
+          osMacPath: "系统设置 → 键盘 → 文本替换",
+          osMacTip: "点「+」号，替换栏填 xby，替换为粘贴上方完整提示词，支持所有 IDE 与浏览器。",
+          osIosPath: "设置 → 通用 → 键盘 → 文本替换",
+          osIosTip: "开启 iCloud 后与 Mac 自动双向同步，通勤在手机网页版也能 0.5 秒触发。",
+          osWinPath: "输入法自定义短语 / PowerToys / AutoHotkey",
+          osWinTip: "任意中文输入法高级设置里新增短语 xby，或使用 AutoHotkey 绑定全局热字串。",
+          footLic: "MIT License · 零追踪零依赖静态页",
+          footZh: "中文完整版",
+          footEn: "English Prompt"
+        },
+
+        en: {
+          brandTag: "V3.2 Open Source",
+          eyebrow: "ANS (AI Never Stops) · MIT License · Zero Dependencies",
+          heroTitle: 'Stop Piling 20 Negative Bans.<br/>Push AI to a <span class="accent-word">9.5 Ceiling</span>.',
+          heroSub: "Brake & lock buyer taste → inspect live top-1% references → 15-sec split-pane pick → clean-room rewrite → zero-history blind audit.",
+          tabWeb: "Web Chat",
+          tabAgent: "Coding Agents",
+          tabAlways: "1 KB Always-On",
+          tabInstall: "1-Line Install",
+          copyBtn: "Copy",
+          copiedBtn: "Copied ✓",
+          toastCopied: "Copied to clipboard ✓",
+          baKicker: "REAL CONTRAST",
+          baTitle: "Why stricter negative rules turn smart models into timid telegrams",
+          baSub: "Toggle below to feel the real difference between 20+ negative bans and ANS PeakFirst V3.2.",
+          swBefore: "20+ Negative Bans (Old)",
+          swAfter: "ANS PeakFirst V3.2",
+          beforePill: "BEFORE · 20+ Negative Bans + Hard 45-Char Cap",
+          beforeRight: "Negative rules crowd out working attention",
+          bStat1: 'Wall of "NEVER / DO NOT" rules in context',
+          bStat2Num: "2,272 chars",
+          bStat2: "Bloated replies taking ~3 minutes to parse",
+          bStat3Num: "2x Loops",
+          bStat3: "Patching inside a legacy shell — rejected twice",
+          teleLabel: "Real anonymized failure: hard 45-char cap forced cryptic telegrams",
+          teleQuote: '"Guardrail: no-block-chat zero-daemon; Check: sim-miss-audit-blocked-fixed; ok 1+2."',
+          teleNote: "Subjects and transitions shredded — unreadable when trying to pick a path.",
+          loopFail: "✗ Legacy Patch #1 → Patch #2 → Still Rejected · Effort bias self-grades 9/10 while stuck at 6.2/10",
+          afterPill: "AFTER · ANS PeakFirst V3.2 Positive Split-Pane",
+          afterRight: "Always-on rules: 5.9 KB (-65%)",
+          aStat1Num: "~250 words",
+          aStat1: "Plain upper decision brief — pick in 15s",
+          aStat2: "100% pre-edit brake & live top-1% refs",
+          aStat3Num: "1-Pass Jump",
+          aStat3: "All 4 blind-audited streams jumped a tier",
+          upperTitle: "[UPPER ZONE · Decision Brief]",
+          upperBadge: "Lock buyer + 2 real top-1% refs + honest 10-pt bar",
+          d1Tag: "Dir 1 · Recommended",
+          d1Name: "Break the Ceiling",
+          d1Desc: "States borrowed playbook, rationale, guardrails, checks, and 1+2 compatibility.",
+          d2Tag: "Dir 2 · Clean Pivot",
+          d2Name: "Clean-Slate 9.5+",
+          d2Desc: "After 2 weak rounds or legacy drag, rewrite cleanly in a fresh directory/route.",
+          d3Tag: "Dir 3 · Ship / Cut",
+          d3Name: "Validate Live",
+          d3Desc: "If ≥ 8.5 and unshipped > 48h, names who to ship to today for real feedback.",
+          splitDiv: "Divider · Excluded from upper word budget",
+          lowerTitle: "[LOWER ZONE · 3 Copy-Ready Code-Block Prompts]",
+          lowerBadge: "Paste to Fresh Window / Claude Code / Codex",
+          lowerCode: "```text Full buyer taste + verified top-1% refs + guardrails + checks packed in ```",
+          verifyStrip: 'Independent Zero-History Blind Audit fixes ugliest 3 flaws · 3× "Before → After" proofs · Auto-logs to ./taste-log.md',
+          flowKicker: "4-STAGE ARCHITECTURE",
+          flowTitle: "Separate Strategy from Build × Clean Rewrite × Zero-History Audit",
+          flowSub: "Each stage neutralizes one structural LLM failure mode, pairing human 15-second judgment with deep agent execution.",
+          s1Title: "Brake & Lock Buyer",
+          s1b1: "Pause edits — investigate before coding",
+          s1b2: "Lock who decides, pays, and what they reward",
+          s1b3: "Inspect 1–2 real top-1% sites or repos",
+          s1b4: "Honest 10-pt check; stop at asset ceiling",
+          s2Title: "15-Sec Split-Pane Pick",
+          s2b1: "Upper ~250-word plain decision brief",
+          s2b2: "1 Breakthrough / 2 Pivot / 3 Ship or Cut",
+          s2b3: "Lower 3 copy-ready fenced prompts",
+          s2b4: "Supports 1+2 parallel; zero telegram prose",
+          s3Title: "Clean-Room Build",
+          s3b1: "Dispatch clean subagent or fresh window",
+          s3b2: "Goal + live refs only — zero dirty context",
+          s3b3: "Stuck 2 rounds → rewrite in fresh dir",
+          s3b4: "Verify on the real running output",
+          s4Title: "Zero-History Blind Audit",
+          s4b1: "Physically separate builder from judge",
+          s4b2: "Side-by-side vs 10-pt ref: fix ugliest 3",
+          s4b3: "Fix all 3 flaws before reporting done",
+          s4b4: 'Report 3 "Before → After Verified" proofs',
+          tasteText: "Cross-session compounding: offhand taste rules log in 1 line and carry into future threads",
+          tasteBadge: "0 → 6+ rules / day",
+          metKicker: "37-HOUR MEASURED LOGS",
+          metTitle: "Real multi-repo metrics with honest boundaries",
+          m1Label: "Real Production Runs",
+          m1Sub: "Web apps / 3D / video / decks / mobile",
+          m2Label: "Reading Load Drop",
+          m2Sub: "Avg 2,272 → 797 chars (V3.2 trims further)",
+          m3Label: "Live Top-1% Refs",
+          m3Sub: "29 / 29 zero premature edits or faked refs",
+          m4Val: "0x",
+          m4Label: "Supervisor Chasing",
+          m4Sub: "Dropped from 2.6% to 0.0% over 16.5h",
+          caveatHtml: "<strong>Honest caveat:</strong> Measured across 37 hours of real local transcripts (decision clarity, rework drop, delivery speed). <strong>Commercial conversion still requires long-horizon validation</strong> (7–30 day follow-up).",
+          scKicker: "30-SECOND SHORTCUT",
+          scTitle: "Bind 3 letters (xby) to fire V3.2 in 0.5 seconds anywhere",
+          scSub: "Observed entry ratio 29 : 0 — muscle-memory text expansion beats every fancy sidebar plugin.",
+          scPrefix: "Type one blunt critique +",
+          scResult: "Expands full V3.2 prompt in 0.5s",
+          scJump: "↑ Back to top to copy prompt",
+          osMacPath: "System Settings → Keyboard → Text Replacements",
+          osMacTip: 'Click "+", set Replace to xby (or pkf), and paste the V3.2 prompt in With. Works in every IDE & browser.',
+          osIosPath: "Settings → General → Keyboard → Text Replacement",
+          osIosTip: "Syncs automatically via iCloud with Mac so mobile web chats trigger in 0.5s too.",
+          osWinPath: "IME Custom Phrase / PowerToys / AutoHotkey",
+          osWinTip: "Add a custom phrase in your IME settings or bind a global hotstring with AutoHotkey.",
+          footLic: "MIT License · Zero-tracker static showcase",
+          footZh: "Chinese Prompt",
+          footEn: "English Prompt"
+        }
+      };
+
+      let lang = "zh";
+      let tab = "web";
+      let osMode = "unix";
+      let toastTimer = null;
+      let btnTimer = null;
+
+      const wbCode = document.getElementById("wb-code");
+      const wbHint = document.getElementById("wb-hint");
+      const wbCount = document.getElementById("wb-count");
+      const osToggle = document.getElementById("os-toggle");
+      const copyBtn = document.getElementById("copy-btn");
+      const copyBtnLabel = document.getElementById("copy-btn-label");
+      const toast = document.getElementById("toast");
+
+      function getCurrentPrompt() {
+        if (tab === "install") {
+          if (osMode === "win") return PROMPTS[lang].installWin;
+          if (osMode === "claude") return PROMPTS[lang].installClaude;
+          return PROMPTS[lang].installUnix;
+        }
+        return PROMPTS[lang][tab];
+      }
+
+      function renderWorkbench() {
+        const text = getCurrentPrompt();
+        wbCode.textContent = text;
+        wbHint.textContent = HINTS[lang][tab];
+        const bytes = new TextEncoder().encode(text).length;
+        wbCount.textContent = lang === "zh"
+          ? `${text.length} 字 · ${(bytes / 1024).toFixed(1)} KB`
+          : `${text.length} chars · ${(bytes / 1024).toFixed(1)} KB`;
+        osToggle.classList.toggle("visible", tab === "install");
+      }
+
+      function renderI18n() {
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+        const dict = I18N[lang];
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key] !== undefined) el.textContent = dict[key];
+        });
+        document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-html");
+          if (dict[key] !== undefined) el.innerHTML = dict[key];
+        });
+        document.getElementById("lang-zh").classList.toggle("active", lang === "zh");
+        document.getElementById("lang-en").classList.toggle("active", lang === "en");
+        clearTimeout(btnTimer);
+        copyBtn.classList.remove("copied");
+        renderWorkbench();
+      }
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2000);
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      function markCopied() {
+        copyBtn.classList.add("copied");
+        copyBtnLabel.textContent = I18N[lang].copiedBtn;
+        showToast(I18N[lang].toastCopied);
+        clearTimeout(btnTimer);
+        btnTimer = setTimeout(() => {
+          copyBtn.classList.remove("copied");
+          copyBtnLabel.textContent = I18N[lang].copyBtn;
+        }, 1800);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(markCopied, () => {
+            fallbackCopy(text);
+            markCopied();
+          });
+        } else {
+          fallbackCopy(text);
+          markCopied();
+        }
+      }
+
+      // Event listeners: Language
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          lang = btn.getAttribute("data-lang");
+          renderI18n();
+        });
+      });
+
+      // Event listeners: Workbench tabs
+      document.querySelectorAll(".wb-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          tab = btn.getAttribute("data-tab");
+          document.querySelectorAll(".wb-tab").forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          renderWorkbench();
+        });
+      });
+
+      // Event listeners: OS toggle inside install tab
+      document.querySelectorAll(".os-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          osMode = btn.getAttribute("data-os");
+          document.querySelectorAll(".os-pill").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          renderWorkbench();
+        });
+      });
+
+      // Copy button
+      copyBtn.addEventListener("click", () => copyText(getCurrentPrompt()));
+
+      // Before vs After Switcher
+      const btnBefore = document.getElementById("btn-before");
+      const btnAfter = document.getElementById("btn-after");
+      const panelBefore = document.getElementById("panel-before");
+      const panelAfter = document.getElementById("panel-after");
+      const baStage = document.getElementById("ba-stage");
+
+      function setBaMode(mode) {
+        const isBefore = mode === "before";
+        btnBefore.classList.toggle("active-before", isBefore);
+        btnBefore.setAttribute("aria-selected", isBefore ? "true" : "false");
+        btnAfter.classList.toggle("active-after", !isBefore);
+        btnAfter.setAttribute("aria-selected", !isBefore ? "true" : "false");
+        panelBefore.classList.toggle("active", isBefore);
+        panelAfter.classList.toggle("active", !isBefore);
+        baStage.classList.toggle("mode-before", isBefore);
+        baStage.classList.toggle("mode-after", !isBefore);
+      }
+
+      btnBefore.addEventListener("click", () => setBaMode("before"));
+      btnAfter.addEventListener("click", () => setBaMode("after"));
+
+      // Init
+      renderI18n();
+    })();
+  </script>
+</body>
+</html>

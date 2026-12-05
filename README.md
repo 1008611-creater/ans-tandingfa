@@ -8,11 +8,18 @@
 
 # ANS 探顶法（ANS PeakFirst · V3.2）
 
+<p align="left">
+  <a href="https://github.com/1008611-creater/ans-tandingfa/actions/workflows/ci.yml"><img src="https://github.com/1008611-creater/ans-tandingfa/actions/workflows/ci.yml/badge.svg" alt="Verify CI"></a>
+  <a href="https://1008611-creater.github.io/ans-tandingfa/"><img src="https://img.shields.io/badge/在线体验页-1秒复制提示词-FF5722" alt="Live Playground"></a>
+  <a href="./skills/ans-peakfirst/SKILL.md"><img src="https://img.shields.io/badge/SKILL.md-%E2%89%A4%206%20KB-15803D" alt="Skill <= 6 KB"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-111318" alt="MIT License"></a>
+</p>
+
 **别再往提示词里堆 20 条严禁了：用 1 套正向工作法，把 AI 从 60 分均值逼到 9.5 分。**
 
 **ANS 探顶法（ANS PeakFirst）** 是由 **ANS (AI Never Stops)** 开源的一套极简正向提示词与 Agent 工作流。它通过「先刹车锁买单人 → 实查外部真顶流 → 500 字拍板选路 → 干净重写 → 独立零前史盲审」把人类最值钱的判别力与大模型的执行力精准解耦。MIT 协议开源，适用于 Claude Code、Antigravity、Codex CLI、Cursor 以及任意网页聊天框。
 
-**快速跳转：** [10 秒直接复制使用](#快速开始一10-秒直接复制使用v32-正向纯净版) · [30 秒一键安装 Skill](#快速开始二30-秒一键安装为-skill) · [为什么有效](#为什么它有效反制大模型的-5-条结构性弱点) · [四阶段架构](#四阶段工作流谋干分离--干净重写--零前史盲审) · [37 小时实测数据](#37-小时真实生产实测数据)
+**快速跳转：** [在线 1 秒复制页（手机/微信友好）](https://1008611-creater.github.io/ans-tandingfa/) · [10 秒直接复制](#快速开始一10-秒直接复制使用v32-正向纯净版) · [1 行零克隆安装](#快速开始二1-行命令零克隆安装支持-5-端--claude-原生插件) · [前后实测对比](#为什么它有效反制大模型的-5-条结构性弱点) · [四阶段架构](#四阶段工作流谋干分离--干净重写--零前史盲审) · [37 小时实测数据](#37-小时真实生产实测数据)
 
 ---
 
@@ -45,37 +52,47 @@
 
 ---
 
-## 快速开始（二）：30 秒一键安装为 Skill
+## 快速开始（二）：1 行命令零克隆安装（支持 5 端 + Claude 原生插件）
 
 安装后，在 Claude Code、Antigravity、Codex CLI、Cursor 中直接说 **`下一步最优`**（或英文 `PeakFirst` / `Next best move`）即可触发 V3.2 标准。
 
-### macOS / Linux
+### 方式 A · Claude Code 原生插件市场（推荐）
 
-```bash
-git clone https://github.com/1008611-creater/ans-tandingfa.git
-cd ans-tandingfa
-./install.sh --all
+```text
+/plugin marketplace add 1008611-creater/ans-tandingfa
+/plugin install ans-peakfirst@ans-tandingfa
 ```
 
-常用参数（默认安全复制，删掉克隆目录也不会失效；`--all` 自动检测本机已装工具，不会乱建未安装工具的隐藏目录）：
+### 方式 B · 零克隆 1 行安装（macOS / Linux / Windows）
 
 ```bash
-./install.sh --claude --agents      # 只装 Claude Code 与 Agent Skills (~/.agents)
-./install.sh --force-all            # 无条件全部写入 5 个客户端目录
-./install.sh --all --link           # 改用软链接（需保留当前仓库目录）
-./install.sh --all --dry-run        # 仅预览，不改动任何文件
-./install.sh --all --uninstall      # 一键干净卸载（软链接只删链接本身，绝不删源仓文件）
+# macOS / Linux（自动探测已装工具，默认安全复制）
+curl -fsSL https://raw.githubusercontent.com/1008611-creater/ans-tandingfa/main/install.sh | bash -s -- --all
 ```
-
-### Windows (PowerShell)
 
 ```powershell
-git clone https://github.com/1008611-creater/ans-tandingfa.git
-cd ans-tandingfa
-.\install.ps1 -All
+# Windows PowerShell（自动探测已装工具，默认安全复制）
+irm https://raw.githubusercontent.com/1008611-creater/ans-tandingfa/main/install.ps1 | iex
 ```
 
-> 默认安全复制，`-All` 仅安装到本机已存在的工具目录（如需全装用 `-ForceAll`）；`-Link` 可选目录联接（Junction，无需管理员权限），卸载或覆盖时严格按 ReparsePoint 安全解绑，绝不触碰源仓文件。支持 `-Claude`、`-Antigravity`、`-Codex`、`-Agents`、`-Cursor`、`-DryRun`、`-Uninstall`。
+```bash
+# 或使用 Agent Skills CLI（Claude Code / Codex / Cursor 通用）
+npx skills add 1008611-creater/ans-tandingfa
+```
+
+### 方式 C · 本地克隆自定义安装（可选软链 / 预览 / 卸载）
+
+```bash
+git clone https://github.com/1008611-creater/ans-tandingfa.git
+cd ans-tandingfa
+./install.sh --claude --agents      # 只装 Claude Code 与 Agent Skills (~/.agents)
+./install.sh --force-all            # 无条件写入全部 5 个客户端目录
+./install.sh --all --link           # 改用软链接（需保留本地仓库目录）
+./install.sh --all --dry-run        # 仅预览，不改动任何文件
+./install.sh --all --uninstall      # 一键干净卸载（软链/Junction 仅解绑不删源码）
+```
+
+> **常驻规则 & Cursor 规则**：想要每轮自动生效可直接复制约 `1 KB` 的常驻精简版 [`prompts/always-on-snippet.md`](./prompts/always-on-snippet.md) 到 `CLAUDE.md` / `AGENTS.md` / `GEMINI.md`；Cursor 用户也可直接复用 [`.cursor/rules/ans-peakfirst.mdc`](./.cursor/rules/ans-peakfirst.mdc)。Windows PowerShell 支持 `-All`、`-ForceAll`、`-Claude`、`-Antigravity`、`-Codex`、`-Agents`、`-Cursor`、`-Link`、`-DryRun`、`-Uninstall`（所有 Junction 卸载均在 GitHub Actions 真 Windows 环境下自动回归验证）。
 
 ### 安装脚本会修改你机器上的什么？
 
@@ -91,6 +108,10 @@ cd ans-tandingfa
 ---
 
 ## 为什么它有效：反制大模型的 5 条结构性弱点
+
+<p align="center">
+  <img src="./assets/before-after.svg" width="100%" alt="旧法 45 字加密电报体 vs ANS 探顶法 V3.2 正向上下分区实测对比">
+</p>
 
 绝大多数人用 AI 做不出 9 分成品，不是模型不够强，而是写法顺着大模型的 5 个天然惯性一路滑进了 60 分均值区。ANS 探顶法的每一句都对应一条硬机制：
 
@@ -162,16 +183,28 @@ AI：[派干净子代理在独立新路由重写] → [真实浏览器桌面/手
 ans-tandingfa/
 ├── README.md                        # 中文主文档（本页）
 ├── README.en.md                     # English README
-├── install.sh                       # macOS / Linux 安全安装脚本
-├── install.ps1                      # Windows PowerShell 安全安装脚本
+├── CHANGELOG.md                     # 版本更新日志
+├── CONTRIBUTING.md                  # 贡献指南与提 PR 自查表
+├── install.sh                       # macOS / Linux 零克隆与本地安装脚本
+├── install.ps1                      # Windows PowerShell 零克隆与 Junction 安全脚本
+├── .claude-plugin/                  # Claude Code 原生插件与市场清单
+├── .antigravity-plugin/             # Antigravity 原生插件清单
+├── .cursor-plugin/                  # Cursor 原生插件清单
+├── .cursor/rules/ans-peakfirst.mdc  # Cursor 开箱规则
+├── .github/workflows/ci.yml         # Linux + Windows 双平台自动化验证 CI
+├── docs/
+│   ├── index.html                   # 零依赖交互式在线复制页（GitHub Pages）
+│   └── og-preview.png               # 1280×640 OpenGraph 分享预览图
 ├── assets/
-│   ├── hero-banner.svg              # 中文首屏视觉
-│   ├── peakfirst-flow.svg           # 中文四阶段架构图
-│   ├── hero-banner.en.svg           # English hero visual
-│   └── peakfirst-flow.en.svg        # English 4-stage diagram
+│   ├── hero-banner.svg / .en.svg    # 中英双语首屏视觉
+│   ├── peakfirst-flow.svg / .en.svg # 中英双语四阶段架构图
+│   ├── before-after.svg / .en.svg   # 中英双语前后实测对比图
+│   ├── og-preview.png               # GitHub Social Preview 封面（1280×640）
+│   └── logo.svg                     # 品牌矢量图标
 ├── prompts/
 │   ├── ans-peakfirst-v3.2.zh.md     # 中文独立完整提示词 + 常驻模式
-│   └── ans-peakfirst-v3.2.en.md     # English standalone prompt + autopilot mode
+│   ├── ans-peakfirst-v3.2.en.md     # English standalone prompt + autopilot mode
+│   └── always-on-snippet.md         # ~1 KB 常驻规则精简版（中/英）
 ├── skills/
 │   └── ans-peakfirst/
 │       └── SKILL.md                 # 通用便携 Skill（≤ 6 KB，零私有路径）
@@ -183,6 +216,6 @@ ans-tandingfa/
 
 ---
 
-## 开源协议
+## 开源协议与参与贡献
 
-本项目基于 [MIT License](./LICENSE) 开源，由 **ANS (AI Never Stops)** 维护。欢迎 Fork、魔改并贡献你在真实场景里的实测反馈。
+本项目基于 [MIT License](./LICENSE) 开源，由 **ANS (AI Never Stops)** 维护。查看 [CHANGELOG.md](./CHANGELOG.md) 了解演进记录，欢迎按 [CONTRIBUTING.md](./CONTRIBUTING.md) 提交你在真实场景里的脱敏前后对比实证与改进建议。

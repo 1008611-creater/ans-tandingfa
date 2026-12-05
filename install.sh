@@ -1,12 +1,27 @@
 #!/usr/bin/env bash
-# ANS PeakFirst (ANS 探顶法 V3.2) — Safe Skill Installer
-# Supports Claude Code, Antigravity, OpenAI Codex CLI, Agent Skills (~/.agents), and Cursor.
+# ANS PeakFirst (ANS 探顶法 V3.2) — Safe Cross-Platform Skill Installer
+# Supports local clone OR zero-clone pipe:
+#   curl -fsSL https://raw.githubusercontent.com/1008611-creater/ans-tandingfa/main/install.sh | bash -s -- --all
 
 set -euo pipefail
 
 SKILL_NAME="ans-peakfirst"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SOURCE_DIR="${SCRIPT_DIR}/skills/${SKILL_NAME}"
+RAW_SKILL_URL="https://raw.githubusercontent.com/1008611-creater/ans-tandingfa/main/skills/${SKILL_NAME}/SKILL.md"
+SCRIPT_PATH="${BASH_SOURCE[0]:-}"
+SCRIPT_DIR=""
+if [[ -n "$SCRIPT_PATH" && -f "$SCRIPT_PATH" ]]; then
+  SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
+fi
+SOURCE_DIR="${SCRIPT_DIR:+${SCRIPT_DIR}/skills/${SKILL_NAME}}"
+TMP_REMOTE=""
+REMOTE_MODE=0
+
+cleanup() {
+  if [[ -n "$TMP_REMOTE" && -d "$TMP_REMOTE" ]]; then
+    rm -rf "$TMP_REMOTE"
+  fi
+}
+trap cleanup EXIT
 
 DO_CLAUDE=0
 DO_ANTIGRAVITY=0
@@ -25,6 +40,7 @@ ANS PeakFirst (ANS 探顶法 V3.2) Skill Installer
 
 Usage:
   ./install.sh [TARGETS...] [OPTIONS]
+  curl -fsSL https://raw.githubusercontent.com/1008611-creater/ans-tandingfa/main/install.sh | bash -s -- --all
 
 Targets:
   --all            Auto-detect installed tools under $HOME and install only to those
@@ -37,23 +53,20 @@ Targets:
 
 Options:
   --copy           Copy files (default — safe even if you later delete this cloned folder)
-  --link           Create symlinks instead of copying (requires keeping this repo folder)
+  --link           Create symlinks instead of copying (local clone only)
   --dry-run        Preview actions without modifying the filesystem
   --uninstall      Remove installed skill from selected/detected targets
   -h, --help       Show this help message
-
-Examples:
-  ./install.sh --all
-  ./install.sh --claude --agents
-  ./install.sh --all --link
-  ./install.sh --force-all --dry-run
-  ./install.sh --all --uninstall
 EOF
 }
 
 if [[ $# -eq 0 ]]; then
-  usage
-  exit 0
+  if [[ ! -t 0 && -z "$SCRIPT_DIR" ]]; then
+    AUTO_ALL=1
+  else
+    usage
+    exit 0
+  fi
 fi
 
 while [[ $# -gt 0 ]]; do
@@ -99,23 +112,37 @@ fi
 if [[ $DO_CLAUDE -eq 0 && $DO_ANTIGRAVITY -eq 0 && $DO_CODEX -eq 0 && $DO_AGENTS -eq 0 && $DO_CURSOR -eq 0 ]]; then
   if [[ $AUTO_ALL -eq 1 ]]; then
     echo "No existing agent config folders detected under ${HOME} (.claude, .gemini, .codex, .agents, .cursor)."
-    echo "No dot-folders were created. Specify a tool flag explicitly (e.g. ./install.sh --claude --agents)"
-    echo "or pass ./install.sh --force-all to create all 5 skill directories."
+    echo "No dot-folders were created. Specify a tool flag explicitly (e.g. --claude --agents)"
+    echo "or pass --force-all to create all 5 skill directories."
     exit 0
   fi
   echo "Error: Select at least one target (--all, --force-all, --claude, --antigravity, --codex, --agents, or --cursor)." >&2
   exit 1
 fi
 
-if [[ $UNINSTALL -eq 0 && ! -f "${SOURCE_DIR}/SKILL.md" ]]; then
-  echo "Error: Source skill not found at ${SOURCE_DIR}/SKILL.md" >&2
-  exit 1
+if [[ $UNINSTALL -eq 0 ]]; then
+  if [[ -z "$SOURCE_DIR" || ! -f "${SOURCE_DIR}/SKILL.md" ]]; then
+    REMOTE_MODE=1
+    if [[ $USE_LINK -eq 1 ]]; then
+      echo "Note: --link requires a local git clone; switching to standalone --copy mode." >&2
+      USE_LINK=0
+    fi
+    if [[ $DRY_RUN -eq 0 ]]; then
+      command -v curl >/dev/null 2>&1 || { echo "Error: curl is required for remote install." >&2; exit 1; }
+      TMP_REMOTE="$(mktemp -d)"
+      SOURCE_DIR="${TMP_REMOTE}/${SKILL_NAME}"
+      mkdir -p "$SOURCE_DIR"
+      curl -fsSL "$RAW_SKILL_URL" -o "${SOURCE_DIR}/SKILL.md"
+    else
+      SOURCE_DIR="<remote:${RAW_SKILL_URL}>"
+    fi
+  fi
 fi
 
 remove_dest_safely() {
   local label="$1"
   local dest="$2"
-  local mode="$3" # "uninstall" or "replace"
+  local mode="$3"
 
   # Symlink: unlink ONLY the link itself, never recurse into target repo
   if [[ -L "$dest" ]]; then
@@ -214,5 +241,7 @@ else
   echo "Done! Open a fresh agent session and trigger with:"
   echo "  • Chinese: 「下一步最优」"
   echo "  • English: \"PeakFirst\" or \"Next best move\""
-  echo "Optional: copy examples/taste-log.example.md (or .en.md) to ./taste-log.md in your project root."
+  if [[ $REMOTE_MODE -eq 0 ]]; then
+    echo "Optional: copy examples/taste-log.example.md (or .en.md) to ./taste-log.md in your project root."
+  fi
 fi

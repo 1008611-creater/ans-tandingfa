@@ -8,11 +8,18 @@
 
 # ANS PeakFirst (V3.2)
 
+<p align="left">
+  <a href="https://github.com/1008611-creater/ans-tandingfa/actions/workflows/ci.yml"><img src="https://github.com/1008611-creater/ans-tandingfa/actions/workflows/ci.yml/badge.svg" alt="Verify CI"></a>
+  <a href="https://1008611-creater.github.io/ans-tandingfa/"><img src="https://img.shields.io/badge/Live%20Playground-1--Click%20Copy-FF5722" alt="Live Playground"></a>
+  <a href="./skills/ans-peakfirst/SKILL.md"><img src="https://img.shields.io/badge/SKILL.md-%E2%89%A4%206%20KB-15803D" alt="Skill <= 6 KB"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-111318" alt="MIT License"></a>
+</p>
+
 **One positive prompt workflow to break LLMs out of 60-point regression-to-the-mean — up to a 9.5/10 shipping ceiling.**
 
 Stop stuffing 20 negative `"NEVER do X"` rules into your system prompt. **ANS PeakFirst** (open-sourced by **ANS · AI Never Stops**) is a lightweight, zero-dependency prompting and agent workflow that flips LLM defaults by separating *direction picking* from *clean-room building*, grounding every task in real top-1% references, and requiring an independent zero-history blind audit before delivery. Works with Claude Code, Antigravity, OpenAI Codex CLI, Cursor, or any chat window. Free & MIT-licensed.
 
-**Jump to:** [10-Sec Copy-Paste Prompt](#quick-start-1-copy-paste-v32-prompt-10-seconds) · [30-Sec Skill Install](#quick-start-2-30-second-skill-install) · [Why It Works](#why-it-works-countering-5-structural-llm-weaknesses) · [Architecture](#the-4-stage-peakfirst-loop) · [37-Hour Measured Results](#measured-37-hours-29-real-runs)
+**Jump to:** [Live 1-Click Copy Page](https://1008611-creater.github.io/ans-tandingfa/) · [10-Sec Copy-Paste](#quick-start-1-copy-paste-v32-prompt-10-seconds) · [1-Line Zero-Clone Install](#quick-start-2-1-line-zero-clone-install-5-hosts--claude-plugin) · [Before vs After](#why-it-works-countering-5-structural-llm-weaknesses) · [Architecture](#the-4-stage-peakfirst-loop) · [37-Hour Results](#measured-37-hours-29-real-runs)
 
 ---
 
@@ -45,37 +52,47 @@ If two rounds still miss the bar or legacy structure is dragging down the ceilin
 
 ---
 
-## Quick Start 2: 30-Second Skill Install
+## Quick Start 2: 1-Line Zero-Clone Install (5 Hosts + Claude Plugin)
 
 Install once as a portable standard Skill (`≤ 6 KB`), then trigger with `"PeakFirst"`, `"Next best move"`, or `"下一步最优"` in Claude Code, Antigravity, Codex CLI, or Cursor.
 
-### macOS / Linux
+### Option A · Native Claude Code Plugin Marketplace (Recommended)
+
+```text
+/plugin marketplace add 1008611-creater/ans-tandingfa
+/plugin install ans-peakfirst@ans-tandingfa
+```
+
+### Option B · 1-Line Zero-Clone Install (macOS / Linux / Windows)
+
+```bash
+# macOS / Linux (auto-detects installed tools, safe standalone copy by default)
+curl -fsSL https://raw.githubusercontent.com/1008611-creater/ans-tandingfa/main/install.sh | bash -s -- --all
+```
+
+```powershell
+# Windows PowerShell (auto-detects installed tools, safe standalone copy by default)
+irm https://raw.githubusercontent.com/1008611-creater/ans-tandingfa/main/install.ps1 | iex
+```
+
+```bash
+# Or via Agent Skills CLI (Claude Code / Codex / Cursor)
+npx skills add 1008611-creater/ans-tandingfa
+```
+
+### Option C · Local Clone with Custom Flags (Symlink / Dry-Run / Uninstall)
 
 ```bash
 git clone https://github.com/1008611-creater/ans-tandingfa.git
 cd ans-tandingfa
-./install.sh --all
-```
-
-Safe copy is the default (so deleting your cloned folder later never breaks installed skills), and `--all` auto-detects only tools already present under `$HOME` without creating stray dot-folders:
-
-```bash
 ./install.sh --claude --agents      # Claude Code + Agent Skills (~/.agents) only
 ./install.sh --force-all            # Create and install to all 5 tool directories
 ./install.sh --all --link           # Opt into symlinks (keep this cloned folder in place)
 ./install.sh --all --dry-run        # Preview only, touch nothing
-./install.sh --all --uninstall      # Cleanly remove (unlinks symlinks without touching repo files)
+./install.sh --all --uninstall      # Cleanly remove (unlinks symlinks/junctions safely)
 ```
 
-### Windows (PowerShell)
-
-```powershell
-git clone https://github.com/1008611-creater/ans-tandingfa.git
-cd ans-tandingfa
-.\install.ps1 -All
-```
-
-> Defaults to a safe standalone copy and auto-detects installed tool folders (`-ForceAll` creates all 5). `-Link` opts into Directory Junctions (no admin needed) and safely deletes junctions via `[System.IO.Directory]::Delete()` on reinstall/uninstall so source repo files are never touched. Supports `-Claude`, `-Antigravity`, `-Codex`, `-Agents`, `-Cursor`, `-DryRun`, `-Uninstall`.
+> **Always-on snippet & Cursor rule**: Prefer an always-on `~1 KB` block in `CLAUDE.md` / `AGENTS.md` / `GEMINI.md`? Grab [`prompts/always-on-snippet.md`](./prompts/always-on-snippet.md). Cursor users can also drop in [`.cursor/rules/ans-peakfirst.mdc`](./.cursor/rules/ans-peakfirst.mdc). Windows PowerShell supports `-All`, `-ForceAll`, `-Claude`, `-Antigravity`, `-Codex`, `-Agents`, `-Cursor`, `-Link`, `-DryRun`, and `-Uninstall` (verified continuously on real `windows-latest` GitHub Actions CI).
 
 ### What the installer touches on your machine
 
@@ -91,6 +108,10 @@ Zero background daemons, zero packages, zero telemetry:
 ---
 
 ## Why It Works: Countering 5 Structural LLM Weaknesses
+
+<p align="center">
+  <img src="./assets/before-after.en.svg" width="100%" alt="Before vs After: 20+ Negative Bans and Cryptic Telegrams vs ANS PeakFirst V3.2 Split-Pane Workflow">
+</p>
 
 Mediocre AI output rarely comes from weak models. It comes from prompting in ways that reinforce five built-in LLM failure modes. Every clause in ANS PeakFirst directly neutralizes one of them:
 
@@ -167,16 +188,28 @@ Agent: [Dispatches clean subagent on a fresh route] → [Verifies desktop + mobi
 ans-tandingfa/
 ├── README.md                        # Chinese primary showcase
 ├── README.en.md                     # English README (this page)
-├── install.sh                       # macOS / Linux safe installer
-├── install.ps1                      # Windows PowerShell safe installer
+├── CHANGELOG.md                     # Release changelog
+├── CONTRIBUTING.md                  # Contribution guide & pre-PR checklist
+├── install.sh                       # macOS / Linux zero-clone & local installer
+├── install.ps1                      # Windows PowerShell zero-clone & junction-safe installer
+├── .claude-plugin/                  # Native Claude Code plugin & marketplace manifests
+├── .antigravity-plugin/             # Native Antigravity plugin manifest
+├── .cursor-plugin/                  # Native Cursor plugin manifest
+├── .cursor/rules/ans-peakfirst.mdc  # Drop-in Cursor rule
+├── .github/workflows/ci.yml         # Dual-OS (Ubuntu + Windows) verification CI
+├── docs/
+│   ├── index.html                   # Zero-dependency interactive showcase (GitHub Pages)
+│   └── og-preview.png               # 1280×640 OpenGraph preview card
 ├── assets/
-│   ├── hero-banner.svg              # Chinese hero visual
-│   ├── peakfirst-flow.svg           # Chinese 4-stage diagram
-│   ├── hero-banner.en.svg           # English hero visual
-│   └── peakfirst-flow.en.svg        # English 4-stage diagram
+│   ├── hero-banner.svg / .en.svg    # Bilingual hero visuals
+│   ├── peakfirst-flow.svg / .en.svg # Bilingual 4-stage diagrams
+│   ├── before-after.svg / .en.svg   # Bilingual Before vs After comparison diagrams
+│   ├── og-preview.png               # GitHub Social Preview image (1280×640)
+│   └── logo.svg                     # Brand vector mark
 ├── prompts/
 │   ├── ans-peakfirst-v3.2.zh.md     # Chinese standalone prompt + autopilot
-│   └── ans-peakfirst-v3.2.en.md     # English standalone prompt + autopilot
+│   ├── ans-peakfirst-v3.2.en.md     # English standalone prompt + autopilot
+│   └── always-on-snippet.md         # ~1 KB compact always-on rule (ZH / EN)
 ├── skills/
 │   └── ans-peakfirst/
 │       └── SKILL.md                 # Portable standard Skill (≤ 6 KB)
@@ -188,6 +221,6 @@ ans-tandingfa/
 
 ---
 
-## License
+## License & Contributing
 
-[MIT License](./LICENSE) — Copyright © 2026 **ANS (AI Never Stops)**.
+[MIT License](./LICENSE) — Copyright © 2026 **ANS (AI Never Stops)**. See [CHANGELOG.md](./CHANGELOG.md) for release history and [CONTRIBUTING.md](./CONTRIBUTING.md) to share anonymized field logs or host improvements.

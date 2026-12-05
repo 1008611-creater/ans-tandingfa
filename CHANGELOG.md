@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to **ANS 探顶法 (ANS PeakFirst)** are documented here.
+
+## [3.2.1] — 2026-12-05
+### Added
+- Native Claude Code plugin marketplace manifests (`.claude-plugin/plugin.json` & `.claude-plugin/marketplace.json`) enabling direct `/plugin marketplace add 1008611-creater/ans-tandingfa`.
+- Native Cursor drop-in rule (`.cursor/rules/ans-peakfirst.mdc`) and compact `~1 KB` always-on snippet (`prompts/always-on-snippet.md`).
+- Zero-clone remote pipe installation for both `curl ... | bash` (macOS/Linux) and `irm ... | iex` (Windows PowerShell).
+- Cross-OS GitHub Actions CI (`.github/workflows/ci.yml`) verifying `install.sh` on Ubuntu, `install.ps1` (including Junction-safe uninstall) on real Windows PowerShell, SVG XML validity, JSON schema integrity, `SKILL.md` size limits, and relative Markdown links.
+- Bespoke before/after visual comparison SVGs (`assets/before-after.svg`, `assets/before-after.en.svg`), 1280×640 Social Preview OG card (`assets/og-preview.png`), and zero-dependency interactive GitHub Pages showcase (`docs/index.html`).
+
+## [3.2.0] — 2026-12-04
+### Changed
+- **Positive Pure Rewrite**: Removed all stacked negative bans (`严禁/不准`) and the overly rigid `≤ 45 chars/line` cap that triggered cryptic telegram-style output.
+- **Split-Pane Layout**: Separated every response into an upper `~500-char` plain conversational decision brief and a lower divider-separated zone carrying 3 copy-ready code-block prompts.
+- **Hardened Execution Loop**: Added buyer-taste lock before external benchmarking, fresh-directory clean-room rewrite after 2 dissatisfied rounds, mandatory independent zero-history blind audit with 3 `"Before → After"` proofs, 48-hour anti-overpolishing nudge on Direction 3, and 1-line `./taste-log.md` compounding.
+- **Cross-Platform Safe Installers**: Hardened `install.sh` and `install.ps1` with safe copy defaults, ReparsePoint-safe Windows Junction removal, auto-detection of installed tool directories, and `~/.agents/skills` support.

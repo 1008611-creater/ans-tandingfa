@@ -1,0 +1,22 @@
+{
+  "name": "ans-peakfirst",
+  "displayName": "ANS 探顶法 (ANS PeakFirst)",
+  "description": "Positive prompt workflow to push AI agents from 60-pt mean gravity to a 9.5+ ceiling.",
+  "version": "3.2.1",
+  "author": {
+    "name": "ANS (AI Never Stops)",
+    "email": "268985042+1008611-creater@users.noreply.github.com"
+  },
+  "homepage": "https://1008611-creater.github.io/ans-tandingfa/",
+  "repository": "https://github.com/1008611-creater/ans-tandingfa",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "prompt-engineering",
+    "ai-agents",
+    "workflow",
+    "ans-peakfirst"
+  ],
+  "skills": "./skills/",
+  "rules": "./.cursor/rules/"
+}
