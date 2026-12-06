@@ -2,6 +2,11 @@
 
 All notable changes to **ANS 探顶法 (ANS PeakFirst)** are documented here.
 
+## [3.2.2] — 2026-12-06
+### Changed
+- **Complete Editorial Visual Overhaul**: Replaced all legacy dark-mode box SVGs with an adult museum-grade visual identity pairing sunlit travertine architectural photography (`assets/hero-banner.jpg`, `assets/hero-banner.en.jpg`, `assets/og-preview.png`, `docs/og-preview.png`) with Josef Müller-Brockmann Swiss International Typographic posters on warm rag paper (`assets/peakfirst-flow.png`, `assets/peakfirst-flow.en.png`, `assets/before-after.png`, `assets/before-after.en.png`, plus redesigned Swiss geometric `assets/logo.svg`).
+- **CI Asset Integrity Upgrade**: Updated `.github/workflows/ci.yml` to validate JPEG/PNG binary headers, OG preview parity between `assets/` and `docs/`, and SVG XML integrity.
+
 ## [3.2.1] — 2026-12-05
 ### Added
 - Native Claude Code plugin marketplace manifests (`.claude-plugin/plugin.json` & `.claude-plugin/marketplace.json`) enabling direct `/plugin marketplace add 1008611-creater/ans-tandingfa`.

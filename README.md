@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="./assets/hero-banner.svg" width="100%" alt="ANS PeakFirst (ANS 探顶法) — 用 1 套正向工作法把 AI 从 60 分均值逼到 9.5 分">
+  <img src="./assets/hero-banner.jpg" width="100%" alt="ANS PeakFirst (ANS 探顶法) — 用 1 套正向工作法把 AI 从 60 分均值逼到 9.5 分">
 </p>
 
 # ANS 探顶法（ANS PeakFirst · V3.2）
@@ -110,7 +110,7 @@ cd ans-tandingfa
 ## 为什么它有效：反制大模型的 5 条结构性弱点
 
 <p align="center">
-  <img src="./assets/before-after.svg" width="100%" alt="旧法 45 字加密电报体 vs ANS 探顶法 V3.2 正向上下分区实测对比">
+  <img src="./assets/before-after.png" width="100%" alt="旧法 45 字加密电报体 vs ANS 探顶法 V3.2 正向上下分区实测对比">
 </p>
 
 绝大多数人用 AI 做不出 9 分成品，不是模型不够强，而是写法顺着大模型的 5 个天然惯性一路滑进了 60 分均值区。ANS 探顶法的每一句都对应一条硬机制：
@@ -128,7 +128,7 @@ cd ans-tandingfa
 ## 四阶段工作流：谋干分离 × 干净重写 × 零前史盲审
 
 <p align="center">
-  <img src="./assets/peakfirst-flow.svg" width="100%" alt="ANS PeakFirst V3.2 四阶段执行架构：刹车锁买单人、上下两区 15 秒拍板、干净重写破旧壳、零前史盲审亮 3 证与 taste-log.md 沉淀">
+  <img src="./assets/peakfirst-flow.png" width="100%" alt="ANS PeakFirst V3.2 四阶段执行架构：刹车锁买单人、上下两区 15 秒拍板、干净重写破旧壳、零前史盲审亮 3 证与 taste-log.md 沉淀">
 </p>
 
 ### 真实一次端到端互动长什么样（脱敏示例：升级某 B 端产品官网）
@@ -196,11 +196,11 @@ ans-tandingfa/
 │   ├── index.html                   # 零依赖交互式在线复制页（GitHub Pages）
 │   └── og-preview.png               # 1280×640 OpenGraph 分享预览图
 ├── assets/
-│   ├── hero-banner.svg / .en.svg    # 中英双语首屏视觉
-│   ├── peakfirst-flow.svg / .en.svg # 中英双语四阶段架构图
-│   ├── before-after.svg / .en.svg   # 中英双语前后实测对比图
+│   ├── hero-banner.jpg / .en.jpg    # 中英双语建筑光影首屏大图
+│   ├── peakfirst-flow.png / .en.png # 中英双语瑞士网格四阶段架构图
+│   ├── before-after.png / .en.png   # 中英双语瑞士网格前后实测对比图
 │   ├── og-preview.png               # GitHub Social Preview 封面（1280×640）
-│   └── logo.svg                     # 品牌矢量图标
+│   └── logo.svg                     # 品牌瑞士几何矢量图标
 ├── prompts/
 │   ├── ans-peakfirst-v3.2.zh.md     # 中文独立完整提示词 + 常驻模式
 │   ├── ans-peakfirst-v3.2.en.md     # English standalone prompt + autopilot mode

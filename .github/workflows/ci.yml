@@ -8,14 +8,14 @@ on:
 
 jobs:
   integrity:
-    name: Manifests, SVGs, Parity & Hygiene
+    name: Manifests, Assets, Parity & Hygiene
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate manifests, SVGs, SKILL budget, no-BOM PS1, cross-file parity & links
+      - name: Validate manifests, visual assets, SKILL budget, no-BOM PS1, cross-file parity & links
         run: |
           python3 - <<'PY'
           import json, pathlib, re, xml.etree.ElementTree as ET
@@ -54,12 +54,32 @@ jobs:
           assert "exit 0" not in ps1_raw.decode("ascii"), "install.ps1 must use return, not exit 0"
           print("OK install.ps1: pure ASCII, no BOM, iex-safe return")
 
-          # 4. Validate all SVG XML files
-          svgs = sorted((root / "assets").glob("*.svg"))
-          assert len(svgs) >= 7, f"Expected >=7 SVGs, found {len(svgs)}"
-          for s in svgs:
-              ET.fromstring(s.read_text(encoding="utf-8"))
-              print(f"OK SVG XML: {s}")
+          # 4. Validate visual assets (architectural heroes, Swiss posters, OG cards, SVG brand mark)
+          required_assets = [
+              "assets/hero-banner.jpg",
+              "assets/hero-banner.en.jpg",
+              "assets/peakfirst-flow.png",
+              "assets/peakfirst-flow.en.png",
+              "assets/before-after.png",
+              "assets/before-after.en.png",
+              "assets/og-preview.png",
+              "assets/logo.svg",
+              "docs/og-preview.png",
+          ]
+          for ap in required_assets:
+              f = root / ap
+              assert f.exists(), f"Missing visual asset: {ap}"
+              sz = f.stat().st_size
+              assert sz > 200, f"Asset suspiciously small: {ap} ({sz} B)"
+              if ap.endswith(".svg"):
+                  ET.fromstring(f.read_text(encoding="utf-8"))
+              elif ap.endswith(".png"):
+                  assert f.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n", f"Invalid PNG header: {ap}"
+              elif ap.endswith(".jpg"):
+                  assert f.read_bytes()[:2] == b"\xff\xd8", f"Invalid JPEG header: {ap}"
+              print(f"OK asset: {ap} ({sz} B)")
+          assert (root / "assets/og-preview.png").read_bytes() == (root / "docs/og-preview.png").read_bytes(), \
+              "assets/og-preview.png and docs/og-preview.png drifted"
 
           # 5. Validate relative links & img srcs in README.md and README.en.md
           for md_name in ("README.md", "README.en.md"):

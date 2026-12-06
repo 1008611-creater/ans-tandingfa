@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="./assets/hero-banner.en.svg" width="100%" alt="ANS PeakFirst — One Positive Prompt Workflow to Break LLMs Out of 60-Point Regression-to-the-Mean">
+  <img src="./assets/hero-banner.en.jpg" width="100%" alt="ANS PeakFirst — One Positive Prompt Workflow to Break LLMs Out of 60-Point Regression-to-the-Mean">
 </p>
 
 # ANS PeakFirst (V3.2)
@@ -110,7 +110,7 @@ Zero background daemons, zero packages, zero telemetry:
 ## Why It Works: Countering 5 Structural LLM Weaknesses
 
 <p align="center">
-  <img src="./assets/before-after.en.svg" width="100%" alt="Before vs After: 20+ Negative Bans and Cryptic Telegrams vs ANS PeakFirst V3.2 Split-Pane Workflow">
+  <img src="./assets/before-after.en.png" width="100%" alt="Before vs After: 20+ Negative Bans and Cryptic Telegrams vs ANS PeakFirst V3.2 Split-Pane Workflow">
 </p>
 
 Mediocre AI output rarely comes from weak models. It comes from prompting in ways that reinforce five built-in LLM failure modes. Every clause in ANS PeakFirst directly neutralizes one of them:
@@ -128,7 +128,7 @@ Mediocre AI output rarely comes from weak models. It comes from prompting in way
 ## The 4-Stage PeakFirst Loop
 
 <p align="center">
-  <img src="./assets/peakfirst-flow.en.svg" width="100%" alt="ANS PeakFirst V3.2 Four-Stage Architecture: Brake and Lock Buyer, 15-Sec Pick Split-Pane Brief, Clean-Room Build, Zero-History Blind Audit, and taste-log.md compounding">
+  <img src="./assets/peakfirst-flow.en.png" width="100%" alt="ANS PeakFirst V3.2 Four-Stage Architecture: Brake and Lock Buyer, 15-Sec Pick Split-Pane Brief, Clean-Room Build, Zero-History Blind Audit, and taste-log.md compounding">
 </p>
 
 ### What an End-to-End Run Looks Like (Anonymized Example: B2B Product Website)
@@ -201,11 +201,11 @@ ans-tandingfa/
 │   ├── index.html                   # Zero-dependency interactive showcase (GitHub Pages)
 │   └── og-preview.png               # 1280×640 OpenGraph preview card
 ├── assets/
-│   ├── hero-banner.svg / .en.svg    # Bilingual hero visuals
-│   ├── peakfirst-flow.svg / .en.svg # Bilingual 4-stage diagrams
-│   ├── before-after.svg / .en.svg   # Bilingual Before vs After comparison diagrams
+│   ├── hero-banner.jpg / .en.jpg    # Bilingual architectural light hero visuals
+│   ├── peakfirst-flow.png / .en.png # Bilingual Swiss-grid 4-stage architecture posters
+│   ├── before-after.png / .en.png   # Bilingual Swiss-grid Before vs After posters
 │   ├── og-preview.png               # GitHub Social Preview image (1280×640)
-│   └── logo.svg                     # Brand vector mark
+│   └── logo.svg                     # Swiss geometric brand mark
 ├── prompts/
 │   ├── ans-peakfirst-v3.2.zh.md     # Chinese standalone prompt + autopilot
 │   ├── ans-peakfirst-v3.2.en.md     # English standalone prompt + autopilot

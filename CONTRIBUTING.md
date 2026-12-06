@@ -10,6 +10,6 @@ Thank you for helping improve **ANS PeakFirst**! We keep this repository ultra-l
 ## Local Pre-PR Checklist
 Run these checks before opening a Pull Request:
 - `skills/ans-peakfirst/SKILL.md` stays `≤ 6,144 B` and its YAML `description` stays `≤ 300 B`.
-- All `.svg` files parse cleanly as valid XML and render cleanly without overlapping text.
+- All visual assets (`assets/*.jpg`, `assets/*.png`, `assets/logo.svg`) render cleanly without overlapping text, contrast loss, or orphan wraps.
 - `bash -n install.sh` passes, and `install.sh` / `install.ps1` changes pass isolated `$HOME` copy, link, and uninstall tests without touching source repo files.
 - Zero personal paths, private tokens, or confidential client info anywhere in the diff.
