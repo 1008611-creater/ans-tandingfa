@@ -2,6 +2,10 @@
 
 All notable changes to **ANS 探顶法 (ANS PeakFirst)** are documented here.
 
+## [3.3.0] — 2026-12-06
+### Changed
+- **8-Medium Curated Exhibition Visual Identity**: Broke free from single-template uniformity by curating 8 distinct art & photography mediums across the repository: Turrell × Barragán terracotta & cobalt skyspace heroes (`hero-banner.jpg` / `.en.jpg`), Irving Penn-style conceptual still-life contrast (`stilllife-contrast.jpg`), 4-color Risograph Bauhaus 4-stage print (`bauhaus-4stage.jpg`), museum paper-sculpture clean-room diorama (`papersculpture-cleanroom.jpg`), Edward Hopper split-room blind-audit cinema still (`hopper-blind-audit.jpg`), Hasselblad macro ceramic `X B Y` hardware sculpture (`shortcut-xby.jpg`), Japanese washi & 24k gold-leaf taste-log strata (`washi-gold-strata.jpg`), and emerald marble & liquid-chrome OpenGraph card (`og-preview.png` < 1 MB), paired with expandable 3C Swiss-grid precision data charts.
+
 ## [3.2.2] — 2026-12-06
 ### Changed
 - **Complete Editorial Visual Overhaul**: Replaced all legacy dark-mode box SVGs with an adult museum-grade visual identity pairing sunlit travertine architectural photography (`assets/hero-banner.jpg`, `assets/hero-banner.en.jpg`, `assets/og-preview.png`, `docs/og-preview.png`) with Josef Müller-Brockmann Swiss International Typographic posters on warm rag paper (`assets/peakfirst-flow.png`, `assets/peakfirst-flow.en.png`, `assets/before-after.png`, `assets/before-after.en.png`, plus redesigned Swiss geometric `assets/logo.svg`).

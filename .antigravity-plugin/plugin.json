@@ -1,7 +1,7 @@
 {
   "name": "ans-peakfirst",
   "displayName": "ANS 探顶法 (ANS PeakFirst)",
-  "version": "3.2.1",
+  "version": "3.3.0",
   "description": "Positive prompt workflow to push AI agents from 60-pt mean gravity to a 9.5+ ceiling",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

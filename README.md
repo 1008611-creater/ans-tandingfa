@@ -48,7 +48,13 @@
 
 > **纯网页聊天框用法**：在网页版 ChatGPT / Claude / Gemini 里无本地文件与子代理工具时，直接让 AI 额外输出「可复制到新空白窗口的盲审提示词」和「1 行 `taste-log.md` 记录」手动粘贴即可。
 >
-> **提速小技巧**：在系统「文本替换」里把上面全文绑成 3 字母短码（例如 `xby`），以后在任何聊天框里敲 `xby + 空格` 0.5 秒出全文。完整独立版及常驻规则见 [`prompts/ans-peakfirst-v3.2.zh.md`](./prompts/ans-peakfirst-v3.2.zh.md)（英文版见 [`prompts/ans-peakfirst-v3.2.en.md`](./prompts/ans-peakfirst-v3.2.en.md)）。
+> **0.5 秒提速小技巧（29:0 实测结论）**：37 小时实测里，聊天框顺手粘贴 29 次、侧边栏插件 0 次。直接在系统「键盘 → 文本替换」里把上面全文绑成 3 字母短码 **`xby`**（取「下一步」拼音首字母，不与日常词冲突），以后敲 `xby + 空格` 0.5 秒出全文。完整独立版及常驻规则见 [`prompts/ans-peakfirst-v3.2.zh.md`](./prompts/ans-peakfirst-v3.2.zh.md)（英文版见 [`prompts/ans-peakfirst-v3.2.en.md`](./prompts/ans-peakfirst-v3.2.en.md)）。
+
+<p align="center">
+  <img src="./assets/shortcut-xby.jpg" width="100%" alt="X B Y + 空格：用系统文本替换 0.5 秒呼出 ANS 探顶法完整提示词">
+  <br>
+  <sub><em>用系统自带「文本替换」绑定 <code>xby + Space</code>，在任意聊天框 0.5 秒呼出全套正向标准。</em></sub>
+</p>
 
 ---
 
@@ -110,8 +116,17 @@ cd ans-tandingfa
 ## 为什么它有效：反制大模型的 5 条结构性弱点
 
 <p align="center">
-  <img src="./assets/before-after.png" width="100%" alt="旧法 45 字加密电报体 vs ANS 探顶法 V3.2 正向上下分区实测对比">
+  <img src="./assets/stilllife-contrast.jpg" width="100%" alt="左：20 条负向严禁与黄铜发报机缠死纸卷；右：1 套正向标准与水晶棱镜精准聚焦">
+  <br>
+  <sub><em>左：满屏「严禁/不准」与死字数把模型逼成电报机 · 右：腾空桌面后用 1 套正向清晰标准直锁 9.5+。</em></sub>
 </p>
+
+<details>
+  <summary>展开查看：37 小时实测前后对比数据图（瑞士网格版）</summary>
+  <p align="center">
+    <img src="./assets/before-after.png" width="100%" alt="旧法 45 字加密电报体 vs ANS 探顶法 V3.2 正向上下分区实测对比">
+  </p>
+</details>
 
 绝大多数人用 AI 做不出 9 分成品，不是模型不够强，而是写法顺着大模型的 5 个天然惯性一路滑进了 60 分均值区。ANS 探顶法的每一句都对应一条硬机制：
 
@@ -128,8 +143,49 @@ cd ans-tandingfa
 ## 四阶段工作流：谋干分离 × 干净重写 × 零前史盲审
 
 <p align="center">
-  <img src="./assets/peakfirst-flow.png" width="100%" alt="ANS PeakFirst V3.2 四阶段执行架构：刹车锁买单人、上下两区 15 秒拍板、干净重写破旧壳、零前史盲审亮 3 证与 taste-log.md 沉淀">
+  <img src="./assets/bauhaus-4stage.jpg" width="100%" alt="01 刹车锁买单人、02 三向扇面拍板、03 破壳干净重写、04 光学盲审锁死 9.5+ 靶心">
+  <br>
+  <sub><em><code>01</code> 刹车立靶 · <code>02</code> 三向扇面 15 秒选路 · <code>03</code> 破壳干净重写 · <code>04</code> 外人光学盲审锁顶。</em></sub>
 </p>
+
+<details>
+  <summary>展开查看：四阶段文字细则与各步产出对照图（瑞士网格版）</summary>
+  <p align="center">
+    <img src="./assets/peakfirst-flow.png" width="100%" alt="ANS PeakFirst V3.2 四阶段执行架构：刹车锁买单人、上下两区 15 秒拍板、干净重写破旧壳、零前史盲审亮 3 证与 taste-log.md 沉淀">
+  </p>
+</details>
+
+### 三个最反直觉的执行硬招
+
+<table width="100%">
+  <tr>
+    <td width="58%" align="center">
+      <img src="./assets/papersculpture-cleanroom.jpg" width="100%" alt="玻璃钟罩困死打满补丁的揉皱旧稿 vs 螺旋折纸阶梯轻盈登顶">
+    </td>
+    <td width="42%" valign="middle">
+      <strong>01 · 破旧壳，干净重写</strong><br><br>
+      连改两轮还不满意，继续在翻车五次的旧文件里打补丁只会越修越丑。直接扔掉玻璃钟罩里的脏旧稿，换新目录从零重写一版再对照替换。
+    </td>
+  </tr>
+  <tr>
+    <td width="58%" align="center">
+      <img src="./assets/hopper-blind-audit.jpg" width="100%" alt="磨砂玻璃隔开暖暗熬夜工作台与清冷美术馆盲审室，悬吊放大镜与 3 个红激光点落在模型上">
+    </td>
+    <td width="42%" valign="middle">
+      <strong>02 · 零前史，独立盲审</strong><br><br>
+      选手与裁判物理隔墙：刚调通报错的模型自带苦劳滤镜，完工必须另请不知前情的新窗口或独立子代理并排 10 分真图，硬挑最丑 3 处修完并亮 3 条「原毛病 → 改后实测」证据。
+    </td>
+  </tr>
+  <tr>
+    <td width="58%" align="center">
+      <img src="./assets/washi-gold-strata.jpg" width="100%" alt="数百层和纸、木版与 24K 金箔日复一日叠印成个人审美峰层">
+    </td>
+    <td width="42%" valign="middle">
+      <strong>03 · 跨窗口，品味复利</strong><br><br>
+      告别每次新开窗口从零调教。平时随口提的一句审美或底线，干完自动用 1 行记入 <code>./taste-log.md</code>，日复一日叠印成跨会话继承的个人品味峰层。
+    </td>
+  </tr>
+</table>
 
 ### 真实一次端到端互动长什么样（脱敏示例：升级某 B 端产品官网）
 
@@ -196,10 +252,16 @@ ans-tandingfa/
 │   ├── index.html                   # 零依赖交互式在线复制页（GitHub Pages）
 │   └── og-preview.png               # 1280×640 OpenGraph 分享预览图
 ├── assets/
-│   ├── hero-banner.jpg / .en.jpg    # 中英双语建筑光影首屏大图
-│   ├── peakfirst-flow.png / .en.png # 中英双语瑞士网格四阶段架构图
-│   ├── before-after.png / .en.png   # 中英双语瑞士网格前后实测对比图
-│   ├── og-preview.png               # GitHub Social Preview 封面（1280×640）
+│   ├── hero-banner.jpg / .en.jpg    # 中英双语建筑天光首屏大图（Turrell × Barragán）
+│   ├── stilllife-contrast.jpg       # 概念静物摄影：负向严禁 vs 正向清晰标准
+│   ├── bauhaus-4stage.jpg           # 四色孔版包豪斯：01–04 四阶段探顶
+│   ├── papersculpture-cleanroom.jpg # 博物馆纸雕：扔掉脏旧壳 · 干净重写
+│   ├── hopper-blind-audit.jpg       # 霍珀式双室分镜：零前史盲审物理隔墙
+│   ├── shortcut-xby.jpg             # 工业微距雕塑：xby + Space 0.5 秒呼出
+│   ├── washi-gold-strata.jpg        # 和纸金箔装帧：taste-log.md 跨窗审美复利
+│   ├── peakfirst-flow.png / .en.png # 中英双语瑞士网格四阶段细图
+│   ├── before-after.png / .en.png   # 中英双语瑞士网格 37h 实测对比图
+│   ├── og-preview.png               # GitHub Social Preview 封面（翡翠石柱铬球 · 1280×640）
 │   └── logo.svg                     # 品牌瑞士几何矢量图标
 ├── prompts/
 │   ├── ans-peakfirst-v3.2.zh.md     # 中文独立完整提示词 + 常驻模式

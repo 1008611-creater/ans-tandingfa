@@ -48,7 +48,13 @@ If two rounds still miss the bar or legacy structure is dragging down the ceilin
 
 > **Plain web-chat fallback**: In web ChatGPT / Claude / Gemini without local file or subagent tools, simply ask the model to output a ready-to-paste blind-audit prompt for a fresh chat tab plus a 1-line `taste-log.md` entry to copy manually.
 >
-> **Pro tip**: Bind the prompt above to a 3-letter OS text-replacement shortcut (e.g., `pkf`) so it fires in 0.5 seconds anywhere. Standalone files and the compact always-on rule live in [`prompts/ans-peakfirst-v3.2.en.md`](./prompts/ans-peakfirst-v3.2.en.md) and [`prompts/ans-peakfirst-v3.2.zh.md`](./prompts/ans-peakfirst-v3.2.zh.md).
+> **0.5-second trigger (29:0 field habit)**: Across 37 hours, pasting in chat beat sidebar plugins `29 : 0`. Bind the prompt above to a 3-letter OS text-replacement shortcut (`xby` or `pkf`) so it fires anywhere in 0.5 seconds. Standalone files and the compact always-on rule live in [`prompts/ans-peakfirst-v3.2.en.md`](./prompts/ans-peakfirst-v3.2.en.md) and [`prompts/ans-peakfirst-v3.2.zh.md`](./prompts/ans-peakfirst-v3.2.zh.md).
+
+<p align="center">
+  <img src="./assets/shortcut-xby.jpg" width="100%" alt="X B Y + Spacebar tactile macro module — trigger ANS PeakFirst in 0.5 seconds via OS text replacement">
+  <br>
+  <sub><em>Bind a 3-letter OS text replacement (<code>xby</code> / <code>pkf</code> + Space) to fire the full V3.2 standard inside any chat box in 0.5s.</em></sub>
+</p>
 
 ---
 
@@ -110,8 +116,17 @@ Zero background daemons, zero packages, zero telemetry:
 ## Why It Works: Countering 5 Structural LLM Weaknesses
 
 <p align="center">
-  <img src="./assets/before-after.en.png" width="100%" alt="Before vs After: 20+ Negative Bans and Cryptic Telegrams vs ANS PeakFirst V3.2 Split-Pane Workflow">
+  <img src="./assets/stilllife-contrast.jpg" width="100%" alt="Conceptual still-life contrast: tangled crimson tape and vintage brass ticker on dark slate vs sunlit cotton card and crystal prism focusing a clean beam">
+  <br>
+  <sub><em>Left: 20+ negative bans &amp; rigid caps choke output into cryptic shorthand · Right: 1 clear positive standard focuses straight onto 9.5+.</em></sub>
 </p>
+
+<details>
+  <summary>Expand: 37-Hour Before vs After Field Comparison Chart (Swiss Grid Edition)</summary>
+  <p align="center">
+    <img src="./assets/before-after.en.png" width="100%" alt="Before vs After: 20+ Negative Bans and Cryptic Telegrams vs ANS PeakFirst V3.2 Split-Pane Workflow">
+  </p>
+</details>
 
 Mediocre AI output rarely comes from weak models. It comes from prompting in ways that reinforce five built-in LLM failure modes. Every clause in ANS PeakFirst directly neutralizes one of them:
 
@@ -128,8 +143,49 @@ Mediocre AI output rarely comes from weak models. It comes from prompting in way
 ## The 4-Stage PeakFirst Loop
 
 <p align="center">
-  <img src="./assets/peakfirst-flow.en.png" width="100%" alt="ANS PeakFirst V3.2 Four-Stage Architecture: Brake and Lock Buyer, 15-Sec Pick Split-Pane Brief, Clean-Room Build, Zero-History Blind Audit, and taste-log.md compounding">
+  <img src="./assets/bauhaus-4stage.jpg" width="100%" alt="Four-color Risograph Bauhaus print illustrating Stages 01 to 04: Brake and Benchmark, Three-Direction Fan, Clean-Room Breakout, and Optical Blind Audit">
+  <br>
+  <sub><em><code>01</code> Brake &amp; Benchmark · <code>02</code> 3-Direction 15s Pick · <code>03</code> Clean-Room Breakout · <code>04</code> Zero-History Optical Audit.</em></sub>
 </p>
+
+<details>
+  <summary>Expand: Detailed 4-Stage Specification &amp; Outputs Chart (Swiss Grid Edition)</summary>
+  <p align="center">
+    <img src="./assets/peakfirst-flow.en.png" width="100%" alt="ANS PeakFirst V3.2 Four-Stage Architecture: Brake and Lock Buyer, 15-Sec Pick Split-Pane Brief, Clean-Room Build, Zero-History Blind Audit, and taste-log.md compounding">
+  </p>
+</details>
+
+### Three Counter-Intuitive Execution Mechanics
+
+<table width="100%">
+  <tr>
+    <td width="58%" align="center">
+      <img src="./assets/papersculpture-cleanroom.jpg" width="100%" alt="Bell jar trapping taped legacy paper labyrinth vs crisp spiral origami stairs lifting a vermilion peak">
+    </td>
+    <td width="42%" valign="middle">
+      <strong>01 · Clean-Room Rewrite</strong><br><br>
+      Stop patching dead code inside a suffocating bell jar. When two rounds still miss the bar, spin up a brand-new directory, rewrite clean with only the goal and top-1% references, then compare and swap.
+    </td>
+  </tr>
+  <tr>
+    <td width="58%" align="center">
+      <img src="./assets/hopper-blind-audit.jpg" width="100%" alt="Frosted glass wall dividing an amber cluttered studio from a clinical gallery inspection room with a hanging brass loupe and 3 red laser dots on the model">
+    </td>
+    <td width="42%" valign="middle">
+      <strong>02 · Zero-History Blind Audit</strong><br><br>
+      Physically separate builder from judge. After real verification, dispatch an independent zero-history reviewer to pinpoint and fix the ugliest 3 flaws against a 10-pt external reference and report 3 concrete “Before → After” proofs.
+    </td>
+  </tr>
+  <tr>
+    <td width="58%" align="center">
+      <img src="./assets/washi-gold-strata.jpg" width="100%" alt="Hundreds of deckle-edged Japanese washi sheets, indigo woodblock layers, and 24k gold leaf rising into a mountain crest">
+    </td>
+    <td width="42%" valign="middle">
+      <strong>03 · Cross-Session Taste Log</strong><br><br>
+      Stop re-teaching your taste every Monday morning. Every offhand preference automatically appends 1 line to <code>./taste-log.md</code>, compounding day by day across fresh agent windows.
+    </td>
+  </tr>
+</table>
 
 ### What an End-to-End Run Looks Like (Anonymized Example: B2B Product Website)
 
@@ -201,10 +257,16 @@ ans-tandingfa/
 │   ├── index.html                   # Zero-dependency interactive showcase (GitHub Pages)
 │   └── og-preview.png               # 1280×640 OpenGraph preview card
 ├── assets/
-│   ├── hero-banner.jpg / .en.jpg    # Bilingual architectural light hero visuals
-│   ├── peakfirst-flow.png / .en.png # Bilingual Swiss-grid 4-stage architecture posters
-│   ├── before-after.png / .en.png   # Bilingual Swiss-grid Before vs After posters
-│   ├── og-preview.png               # GitHub Social Preview image (1280×640)
+│   ├── hero-banner.jpg / .en.jpg    # Bilingual Turrell × Barragán architectural hero visuals
+│   ├── stilllife-contrast.jpg       # Editorial still-life: negative bans vs positive clarity
+│   ├── bauhaus-4stage.jpg           # 4-color Risograph Bauhaus: Stages 01–04
+│   ├── papersculpture-cleanroom.jpg # Paper-sculpture diorama: clean-room rewrite
+│   ├── hopper-blind-audit.jpg       # Split-room cinema still: zero-history blind audit
+│   ├── shortcut-xby.jpg             # Macro industrial sculpture: xby + Space 0.5s trigger
+│   ├── washi-gold-strata.jpg        # Washi & 24k gold strata: taste-log.md compounding
+│   ├── peakfirst-flow.png / .en.png # Bilingual Swiss-grid 4-stage spec posters
+│   ├── before-after.png / .en.png   # Bilingual Swiss-grid 37h comparison posters
+│   ├── og-preview.png               # GitHub Social Preview (emerald marble & chrome · 1280×640)
 │   └── logo.svg                     # Swiss geometric brand mark
 ├── prompts/
 │   ├── ans-peakfirst-v3.2.zh.md     # Chinese standalone prompt + autopilot

@@ -9,7 +9,7 @@
     {
       "name": "ans-peakfirst",
       "description": "Positive prompt workflow to push AI agents from 60-pt mean gravity to a 9.5+ ceiling: lock buyer, inspect top-1% refs, 15s split-pane brief, clean-room rewrite, and independent zero-history blind audit.",
-      "version": "3.2.1",
+      "version": "3.3.0",
       "source": "./",
       "author": {
         "name": "ANS (AI Never Stops)",

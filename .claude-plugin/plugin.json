@@ -1,7 +1,7 @@
 {
   "name": "ans-peakfirst",
   "description": "ANS 探顶法 (ANS PeakFirst V3.2) — Positive prompt workflow to push AI agents from 60-pt mean gravity to a 9.5+ ceiling.",
-  "version": "3.2.1",
+  "version": "3.3.0",
   "author": {
     "name": "ANS (AI Never Stops)",
     "email": "268985042+1008611-creater@users.noreply.github.com"

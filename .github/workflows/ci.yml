@@ -54,10 +54,16 @@ jobs:
           assert "exit 0" not in ps1_raw.decode("ascii"), "install.ps1 must use return, not exit 0"
           print("OK install.ps1: pure ASCII, no BOM, iex-safe return")
 
-          # 4. Validate visual assets (architectural heroes, Swiss posters, OG cards, SVG brand mark)
+          # 4. Validate visual assets (8-medium curated exhibition suite, Swiss data charts, <1MB OG card, SVG mark)
           required_assets = [
               "assets/hero-banner.jpg",
               "assets/hero-banner.en.jpg",
+              "assets/stilllife-contrast.jpg",
+              "assets/bauhaus-4stage.jpg",
+              "assets/papersculpture-cleanroom.jpg",
+              "assets/hopper-blind-audit.jpg",
+              "assets/shortcut-xby.jpg",
+              "assets/washi-gold-strata.jpg",
               "assets/peakfirst-flow.png",
               "assets/peakfirst-flow.en.png",
               "assets/before-after.png",
@@ -78,6 +84,7 @@ jobs:
               elif ap.endswith(".jpg"):
                   assert f.read_bytes()[:2] == b"\xff\xd8", f"Invalid JPEG header: {ap}"
               print(f"OK asset: {ap} ({sz} B)")
+          assert (root / "assets/og-preview.png").stat().st_size < 1_000_000, "og-preview.png exceeds GitHub 1MB limit"
           assert (root / "assets/og-preview.png").read_bytes() == (root / "docs/og-preview.png").read_bytes(), \
               "assets/og-preview.png and docs/og-preview.png drifted"
 
